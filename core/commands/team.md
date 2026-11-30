@@ -40,7 +40,10 @@ and sends you here). Members are Claude Code background sessions, so `create` an
   and no `create record`: `staff` records the supervisor). Exit 4 with "Claude Code doesn't trust …": relay the line
   and stop. Then `"<folder>/.team/bin/team" view command --write` adds "Team: <name>" to `<folder>/.cmux/cmux.json`
   for cmux; if this build has no `view` yet, tell the human to run it later.
-- Step 7: name the supervisor as `"<folder>/.team/bin/team" status` shows it (no app URL).
+- Step 7: name the supervisor as `"<folder>/.team/bin/team" status` shows it (no app URL). Then say: open the team
+  in cmux, from a cmux terminal: the Command Palette's "Team: <name>", or `"<folder>/.team/bin/team" view`. Do it
+  again after each cmux start (cmux restores the tabs as fresh shells; `view` restarts them). The supervisor's
+  questions are answered in its tab.
 - `join`: run `create join --folder "<folder>"` without `--kickoff` and skip `list_projects`. Relay a "doesn't
   trust" note word for word. The second response asks once, then runs
   `"<folder>/.team/bin/team" staff supervisor --assignment <onboarding id>` instead of `create_session` and
