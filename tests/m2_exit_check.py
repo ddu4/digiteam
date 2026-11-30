@@ -17,7 +17,8 @@ A scratch team `m2-<stamp>` (supervisor, s1, s2) runs as real Claude Code backgr
 CLAUDE_CONFIG_DIR and daemon, against a local fake Messages API (`--serve-api`, this file in its own process, so it
 outlives a cmux quit): no model, no tokens, never your own Claude sessions or settings. Its `.team/bin/team` runs
 this checkout with that config dir. Everything lives under /tmp/cmux-m2-<stamp>/ (`--base`), results in result.json
-there.
+there; cleanup removes the scratch root
+and the isolated config, and keeps result.json and api.log.
 
 The fake API: a user turn containing "hello" answers after 6 s, so the seat's pill shows `working`. One containing
 "please run" answers with a Bash call that writes a file outside the seat's cwd (`touch <base>/approved.txt`; a
@@ -30,6 +31,7 @@ import os
 import pty
 import re
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -165,11 +167,21 @@ def setup(stamp):
     api_state = base / "api.json"
     env = {k: v for k, v in os.environ.items() if not envguard.is_terminal_control(k)}
     with open(base / "api.log", "w") as log:
-        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve-api", str(api_state)],
-                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env, start_new_session=True)
-    for _ in range(100):
-        if api_state.exists():
-            break
+        proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve-api", str(api_state)],
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env, start_new_session=True)
+    try:  # until the run's state names the fake API's pid, nothing else would stop it
+        return _setup_team(stamp, base, name, root, iso, api_state, proc)
+    except BaseException:
+        proc.kill()
+        proc.wait()
+        raise
+
+
+def _setup_team(stamp, base, name, root, iso, api_state, proc):
+    end = time.monotonic() + 10
+    while not api_state.exists():
+        if proc.poll() is not None or time.monotonic() > end:
+            raise RuntimeError(f"the fake API didn't start (see {base / 'api.log'})")
         time.sleep(0.1)
     api = json.loads(api_state.read_text())
     shim = root / ".team" / "bin" / "team"
@@ -456,8 +468,14 @@ def cleanup(st):
                 except TeamError:
                     pass
     STATE.unlink(missing_ok=True)
+    removed = []
+    if not daemon_left:  # the scratch root and the isolated config (its transcripts); result.json and api.log stay
+        for d in (r.base / "claude-config", r.base / "root"):
+            if d.is_dir():
+                shutil.rmtree(d, ignore_errors=True)
+                removed.append(d.name)
     r.log("cleanup", "PASS" if not daemon_left else "FAIL", team_down=rc, isolated_daemon_left=daemon_left,
-          extra_tabs_closed=left)
+          extra_tabs_closed=left, removed=removed)
     v = [x["verdict"] for x in r.results]
     print(f"\nDone: {v.count('PASS')} pass, {v.count('FAIL')} fail. Results: {r.base / 'result.json'}")
 
@@ -508,6 +526,8 @@ def main(argv=None):
     if not A.selftest and not os.environ.get("CMUX_WORKSPACE_ID"):
         sys.exit("m2_exit_check: run this in a cmux terminal")
     if A.cleanup or A.after_restart:
+        if not STATE.exists():
+            sys.exit(f"m2_exit_check: no run in progress ({STATE} is missing)")
         st = json.loads(STATE.read_text())
         if A.after_restart:
             r = Run(st)
@@ -520,7 +540,7 @@ def main(argv=None):
         return
     if STATE.exists():
         sys.exit(f"m2_exit_check: a run is in progress ({STATE}); finish it with --after-restart or --cleanup")
-    stamp = time.strftime("%H%M%S")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
     r = None
     try:
         r = Run(setup(stamp))

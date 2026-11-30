@@ -170,9 +170,14 @@ class M2ExitSelftest(unittest.TestCase):
     def test_selftest_passes(self):
         with TempDir() as d:
             env = {k: v for k, v in os.environ.items() if not envguard.is_terminal_control(k)}
-            p = subprocess.run([sys.executable, str(REPO / "tests" / "m2_exit_check.py"), "--selftest",
-                                "--base", str(d / "run"), "--state", str(d / "state.json")],
-                               capture_output=True, text=True, timeout=900, env=env, stdin=subprocess.DEVNULL)
+            script, state = str(REPO / "tests" / "m2_exit_check.py"), str(d / "state.json")
+            try:
+                p = subprocess.run([sys.executable, script, "--selftest", "--base", str(d / "run"), "--state", state],
+                                   capture_output=True, text=True, timeout=900, env=env, stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired:  # stop its fake API and isolated daemon before TempDir removes them
+                subprocess.run([sys.executable, script, "--cleanup", "--selftest", "--state", state],
+                               capture_output=True, timeout=300, env=env, stdin=subprocess.DEVNULL)
+                raise
             res = d / "run" / "result.json"
             self.assertTrue(res.exists(), p.stdout[-2000:] + p.stderr[-2000:])
             results = json.loads(res.read_text())["results"]
