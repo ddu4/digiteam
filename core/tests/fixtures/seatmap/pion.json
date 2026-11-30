@@ -1,0 +1,1540 @@
+{
+ "activity": {
+  "areas": {
+   ".": {
+    "my_commits": 3,
+    "sessions": 0
+   },
+   "core/.": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/.claude-plugin": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/commands": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/extensions": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/scripts": {
+    "my_commits": 7,
+    "sessions": 0
+   },
+   "core/templates": {
+    "my_commits": 5,
+    "sessions": 0
+   },
+   "core/tests": {
+    "my_commits": 11,
+    "sessions": 0
+   },
+   "core/toolkit": {
+    "my_commits": 10,
+    "sessions": 0
+   },
+   "extensions/team": {
+    "my_commits": 25,
+    "sessions": 0
+   },
+   "scripts": {
+    "my_commits": 6,
+    "sessions": 0
+   },
+   "test": {
+    "my_commits": 28,
+    "sessions": 0
+   }
+  },
+  "author": null,
+  "days": 90,
+  "my_commit_sets": [
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "scripts",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "scripts",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/templates",
+    "core/tests"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "scripts"
+   ],
+   [
+    ".",
+    "extensions/team",
+    "test"
+   ],
+   [
+    ".",
+    "core/.",
+    "core/.claude-plugin",
+    "core/commands",
+    "core/extensions",
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    ".",
+    "extensions/team",
+    "test"
+   ]
+  ]
+ },
+ "areas": [
+  {
+   "code_tokens": 183,
+   "files": 2,
+   "kind": "root",
+   "languages": [
+    "JSON"
+   ],
+   "path": ".",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 183
+  },
+  {
+   "code_tokens": 191,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "JSON"
+   ],
+   "parent": "core",
+   "path": "core/.claude-plugin",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 191
+  },
+  {
+   "code_tokens": 4862,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/commands",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 4862
+  },
+  {
+   "code_tokens": 10870,
+   "files": 3,
+   "kind": "code",
+   "languages": [
+    "JavaScript",
+    "HTML"
+   ],
+   "parent": "core",
+   "path": "core/extensions",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 10870
+  },
+  {
+   "code_tokens": 30416,
+   "files": 7,
+   "kind": "code",
+   "languages": [
+    "Python"
+   ],
+   "parent": "core",
+   "path": "core/scripts",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 30416
+  },
+  {
+   "code_tokens": 21096,
+   "files": 21,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/templates",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 21096
+  },
+  {
+   "code_tokens": 0,
+   "files": 37,
+   "kind": "tests",
+   "languages": [
+    "Python",
+    "JSON",
+    "JavaScript"
+   ],
+   "parent": "core",
+   "path": "core/tests",
+   "test_dirs": [
+    "core/tests"
+   ],
+   "test_tokens": 121623,
+   "tokens": 121623
+  },
+  {
+   "code_tokens": 68576,
+   "files": 10,
+   "kind": "code",
+   "languages": [
+    "Python",
+    "Shell"
+   ],
+   "parent": "core",
+   "path": "core/toolkit",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 68576
+  },
+  {
+   "code_tokens": 6393,
+   "files": 3,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/.",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 6393
+  },
+  {
+   "code_tokens": 58362,
+   "files": 4,
+   "kind": "docs",
+   "languages": [
+    "Markdown"
+   ],
+   "path": "docs",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 58362
+  },
+  {
+   "code_tokens": 65625,
+   "files": 29,
+   "kind": "code",
+   "languages": [
+    "TypeScript"
+   ],
+   "path": "extensions/team",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 65625
+  },
+  {
+   "code_tokens": 6062,
+   "files": 3,
+   "kind": "code",
+   "languages": [
+    "Shell",
+    "TypeScript"
+   ],
+   "path": "scripts",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 6062
+  },
+  {
+   "code_tokens": 0,
+   "files": 60,
+   "kind": "tests",
+   "languages": [
+    "TypeScript",
+    "JSON",
+    "Python"
+   ],
+   "path": "test",
+   "test_dirs": [
+    "test"
+   ],
+   "test_tokens": 98151,
+   "tokens": 98151
+  }
+ ],
+ "budget": 60000,
+ "coupling": {
+  "commits": 43,
+  "pairs": [
+   {
+    "a": ".",
+    "b": "core/.",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/.claude-plugin",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.11,
+    "either": 9
+   },
+   {
+    "a": ".",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": ".",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 13
+   },
+   {
+    "a": ".",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 12
+   },
+   {
+    "a": ".",
+    "b": "extensions/team",
+    "both": 2,
+    "coupling": 0.08,
+    "either": 26
+   },
+   {
+    "a": ".",
+    "b": "scripts",
+    "both": 1,
+    "coupling": 0.12,
+    "either": 8
+   },
+   {
+    "a": ".",
+    "b": "test",
+    "both": 2,
+    "coupling": 0.07,
+    "either": 29
+   },
+   {
+    "a": "core/.",
+    "b": "core/.claude-plugin",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": "core/.",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/.",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.09,
+    "either": 11
+   },
+   {
+    "a": "core/.",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.1,
+    "either": 10
+   },
+   {
+    "a": "core/.",
+    "b": "scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.09,
+    "either": 11
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.1,
+    "either": 10
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/commands",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/commands",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": "core/commands",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/commands",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.09,
+    "either": 11
+   },
+   {
+    "a": "core/commands",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.1,
+    "either": 10
+   },
+   {
+    "a": "core/commands",
+    "b": "scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.09,
+    "either": 11
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.1,
+    "either": 10
+   },
+   {
+    "a": "core/extensions",
+    "b": "scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/templates",
+    "both": 4,
+    "coupling": 0.5,
+    "either": 8
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/tests",
+    "both": 7,
+    "coupling": 0.64,
+    "either": 11
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/toolkit",
+    "both": 7,
+    "coupling": 0.7,
+    "either": 10
+   },
+   {
+    "a": "core/scripts",
+    "b": "scripts",
+    "both": 2,
+    "coupling": 0.18,
+    "either": 11
+   },
+   {
+    "a": "core/templates",
+    "b": "core/tests",
+    "both": 5,
+    "coupling": 0.45,
+    "either": 11
+   },
+   {
+    "a": "core/templates",
+    "b": "core/toolkit",
+    "both": 4,
+    "coupling": 0.36,
+    "either": 11
+   },
+   {
+    "a": "core/templates",
+    "b": "scripts",
+    "both": 2,
+    "coupling": 0.22,
+    "either": 9
+   },
+   {
+    "a": "core/tests",
+    "b": "core/toolkit",
+    "both": 10,
+    "coupling": 0.91,
+    "either": 11
+   },
+   {
+    "a": "core/tests",
+    "b": "scripts",
+    "both": 3,
+    "coupling": 0.21,
+    "either": 14
+   },
+   {
+    "a": "core/toolkit",
+    "b": "scripts",
+    "both": 3,
+    "coupling": 0.23,
+    "either": 13
+   },
+   {
+    "a": "extensions/team",
+    "b": "scripts",
+    "both": 2,
+    "coupling": 0.07,
+    "either": 29
+   },
+   {
+    "a": "extensions/team",
+    "b": "test",
+    "both": 25,
+    "coupling": 0.89,
+    "either": 28
+   },
+   {
+    "a": "scripts",
+    "b": "test",
+    "both": 2,
+    "coupling": 0.06,
+    "either": 32
+   }
+  ],
+  "per_area": {
+   ".": 3,
+   "core/.": 1,
+   "core/.claude-plugin": 1,
+   "core/commands": 1,
+   "core/extensions": 1,
+   "core/scripts": 7,
+   "core/templates": 5,
+   "core/tests": 11,
+   "core/toolkit": 10,
+   "extensions/team": 25,
+   "scripts": 6,
+   "test": 28
+  },
+  "sets": [
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "scripts",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "scripts",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/templates",
+    "core/tests"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    ".",
+    "extensions/team",
+    "test"
+   ],
+   [
+    ".",
+    "core/.",
+    "core/.claude-plugin",
+    "core/commands",
+    "core/extensions",
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit",
+    "scripts"
+   ],
+   [
+    "extensions/team",
+    "test"
+   ],
+   [
+    ".",
+    "extensions/team",
+    "test"
+   ]
+  ]
+ },
+ "docs": [
+  {
+   "design_sections": [
+    {
+     "names": {
+      "extensions/team": 2
+     },
+     "terms": [
+      "team.local.json",
+      "team.toml [team] host"
+     ],
+     "title": "4. Architecture",
+     "tokens": 538
+    },
+    {
+     "names": {
+      "scripts": 1,
+      "test": 2
+     },
+     "terms": [
+      "seats/<m>.quit-after-down.json",
+      ".team/run/cmux-view.json"
+     ],
+     "title": "7.5 Supervisor dashboard",
+     "tokens": 1996
+    },
+    {
+     "names": {
+      "core/.": 1,
+      "scripts": 2
+     },
+     "terms": [
+      ".claude-plugin/plugin.json"
+     ],
+     "title": "9.1 Strategy",
+     "tokens": 269
+    },
+    {
+     "names": {
+      "scripts": 1
+     },
+     "terms": [
+      "team.toml [team] host = \"copilot\" | \"pi\"",
+      "team.toml",
+      "team.local.json",
+      "session-state/*/workspace.yaml",
+      "session-state/<id>/events.jsonl",
+      "*_<id>.jsonl",
+      "workspace.yaml"
+     ],
+     "title": "9.2 Host switch",
+     "tokens": 1312
+    },
+    {
+     "names": {
+      "core/tests": 1,
+      "test": 8
+     },
+     "terms": [
+      "team.toml",
+      "mail.jsonl"
+     ],
+     "title": "9.3 Tests",
+     "tokens": 1314
+    },
+    {
+     "names": {
+      "core/.": 2,
+      "core/extensions": 1,
+      "core/tests": 1,
+      "extensions/team": 2,
+      "scripts": 1,
+      "test": 3
+     },
+     "terms": [],
+     "title": "10. Repository layout",
+     "tokens": 682
+    },
+    {
+     "names": {
+      "core/.": 2,
+      "extensions/team": 1
+     },
+     "terms": [
+      "package.json"
+     ],
+     "title": "14. Team for the build (Phase 1)",
+     "tokens": 186
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 126
+    },
+    {
+     "title": "1. Goal and scope",
+     "tokens": 190
+    },
+    {
+     "title": "2. What the research settled",
+     "tokens": 475
+    },
+    {
+     "title": "3. Decision: peer seats with a file mailbox, not RPC children",
+     "tokens": 577
+    },
+    {
+     "title": "4. Architecture",
+     "tokens": 538
+    },
+    {
+     "title": "5. Runtime layout (`.team/run/`, personal, never committed)",
+     "tokens": 672
+    },
+    {
+     "title": "6. Seat host interface",
+     "tokens": 3458
+    },
+    {
+     "title": "7. The pion extension",
+     "tokens": 6
+    },
+    {
+     "title": "7.1 Role detection, ownership and startup (`session_start`)",
+     "tokens": 908
+    },
+    {
+     "title": "7.2 Mailbox",
+     "tokens": 2414
+    },
+    {
+     "title": "7.3 Tools",
+     "tokens": 1736
+    },
+    {
+     "title": "7.4 Events, health and stalls",
+     "tokens": 1057
+    },
+    {
+     "title": "7.5 Supervisor dashboard",
+     "tokens": 1996
+    },
+    {
+     "title": "7.6 Routing rules (protocol rule 7)",
+     "tokens": 956
+    },
+    {
+     "title": "7.7 Other UI extensions in members (pi-desktop-ui)",
+     "tokens": 1223
+    },
+    {
+     "title": "8. Flows on Pi",
+     "tokens": 1117
+    },
+    {
+     "title": "9. Core changes (vendored capsule-team)",
+     "tokens": 10
+    },
+    {
+     "title": "9.1 Strategy",
+     "tokens": 269
+    },
+    {
+     "title": "9.2 Host switch",
+     "tokens": 1312
+    },
+    {
+     "title": "9.3 Tests",
+     "tokens": 1314
+    },
+    {
+     "title": "10. Repository layout",
+     "tokens": 682
+    },
+    {
+     "title": "11. Milestones",
+     "tokens": 503
+    },
+    {
+     "title": "12. Risks",
+     "tokens": 509
+    },
+    {
+     "title": "13. Decisions",
+     "tokens": 121
+    },
+    {
+     "title": "14. Team for the build (Phase 1)",
+     "tokens": 186
+    }
+   ],
+   "names": {
+    "core/.": 5,
+    "core/extensions": 1,
+    "core/tests": 2,
+    "extensions/team": 5,
+    "scripts": 5,
+    "test": 13
+   },
+   "path": "docs/design.md",
+   "ref": false,
+   "tokens": 22368
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "test": 1
+     },
+     "terms": [],
+     "title": "4. Human interaction",
+     "tokens": 558
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 69
+    },
+    {
+     "title": "Summary (decisive facts)",
+     "tokens": 542
+    },
+    {
+     "title": "1. Status & maturity",
+     "tokens": 1231
+    },
+    {
+     "title": "2. Harness model",
+     "tokens": 1836
+    },
+    {
+     "title": "3. Agent capabilities per conversation",
+     "tokens": 886
+    },
+    {
+     "title": "4. Human interaction",
+     "tokens": 558
+    },
+    {
+     "title": "5. Chord",
+     "tokens": 946
+    },
+    {
+     "title": "6. Examples",
+     "tokens": 1296
+    },
+    {
+     "title": "7. Cost/usage & transcripts",
+     "tokens": 400
+    },
+    {
+     "title": "8. Gap list (/team needs)",
+     "tokens": 923
+    },
+    {
+     "title": "Unknowns",
+     "tokens": 323
+    },
+    {
+     "title": "Implications for /team on Pi",
+     "tokens": 354
+    }
+   ],
+   "names": {
+    "test": 1
+   },
+   "path": "docs/research/pi-durable.md",
+   "ref": false,
+   "tokens": 9370
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "scripts": 1
+     },
+     "terms": [
+      "package.json",
+      ".pi/settings.json",
+      "<agent-dir>/settings.json",
+      ".pi/mcp.json",
+      "~/.pi/agent/trust.json"
+     ],
+     "title": "7. Packaging & distribution",
+     "tokens": 1050
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 66
+    },
+    {
+     "title": "Summary (decisive facts)",
+     "tokens": 619
+    },
+    {
+     "title": "1. RPC mode",
+     "tokens": 2377
+    },
+    {
+     "title": "2. Session selection in RPC/CLI",
+     "tokens": 1437
+    },
+    {
+     "title": "3. Extension API for an orchestrator",
+     "tokens": 1671
+    },
+    {
+     "title": "4. Extension UI in the TUI",
+     "tokens": 846
+    },
+    {
+     "title": "5. Existing multi-agent pieces",
+     "tokens": 1224
+    },
+    {
+     "title": "6. Session files & metrics",
+     "tokens": 871
+    },
+    {
+     "title": "7. Packaging & distribution",
+     "tokens": 1050
+    },
+    {
+     "title": "8. Human approval / questions",
+     "tokens": 470
+    },
+    {
+     "title": "9. Smoke test results (local, 2026-11-21, no tokens spent)",
+     "tokens": 711
+    },
+    {
+     "title": "Unknowns",
+     "tokens": 314
+    },
+    {
+     "title": "Implications for /team on Pi",
+     "tokens": 674
+    }
+   ],
+   "names": {
+    "scripts": 1
+   },
+   "path": "docs/research/pi-host.md",
+   "ref": false,
+   "tokens": 12337
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "scripts": 8
+     },
+     "terms": [
+      ".claude-plugin/plugin.json:1-18",
+      "~/.copilot/session-state/<sid>/workspace.yaml",
+      "~/.copilot/settings.json",
+      "session-state/*/workspace.yaml",
+      "team.toml",
+      "team.local.json",
+      "events.jsonl",
+      "templates/common/{board,risks,GENERIC,knowledge-schema}.md"
+     ],
+     "title": "1. Layout & versions",
+     "tokens": 1484
+    },
+    {
+     "names": {
+      "scripts": 11
+     },
+     "terms": [
+      "~/.copilot/settings.json",
+      "team.local.json",
+      "~/.copilot/session-state/<sid>/workspace.yaml",
+      "session-state/<id>/events.jsonl",
+      "workspace.yaml",
+      "~/.copilot/capsule/<id>/capsule.json",
+      ".harvest/<id>/harvest.jsonl",
+      ".github/{extensions,hooks,github-app.yml,copilot}"
+     ],
+     "title": "2. Host-dependency inventory",
+     "tokens": 3401
+    },
+    {
+     "names": {
+      "scripts": 6
+     },
+     "terms": [
+      "session-state/<sid>/workspace.yaml",
+      ".team/team.draft.toml",
+      "team.toml",
+      "team.local.json",
+      "~/.copilot/session-state/<id>/events.jsonl",
+      "team.local.json.ops_auth",
+      "team.py outcome --json",
+      ".team/outcomes.jsonl"
+     ],
+     "title": "4. Lifecycle flows",
+     "tokens": 2337
+    },
+    {
+     "names": {
+      "scripts": 7
+     },
+     "terms": [
+      "team_cli.py create \u2026 --json"
+     ],
+     "title": "5. Host-neutral core",
+     "tokens": 939
+    },
+    {
+     "names": {
+      "scripts": 4
+     },
+     "terms": [
+      "team.toml",
+      "team.local.json",
+      "ddu4-fuzzy-system/.team/team.local.json",
+      ".team/outcomes.jsonl",
+      ".team/metrics/usage-snapshots.jsonl",
+      ".team/seats/<seat>/knowledge.jsonl",
+      ".team/team.draft.toml"
+     ],
+     "title": "6. State files",
+     "tokens": 1004
+    },
+    {
+     "names": {
+      "scripts": 1
+     },
+     "terms": [
+      "session-state/<sid>/workspace.yaml",
+      "~/.copilot/session-state/<id>/events.jsonl"
+     ],
+     "title": "8. Host operations interface (derived)",
+     "tokens": 982
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 70
+    },
+    {
+     "title": "Summary",
+     "tokens": 473
+    },
+    {
+     "title": "1. Layout & versions",
+     "tokens": 1484
+    },
+    {
+     "title": "2. Host-dependency inventory",
+     "tokens": 3401
+    },
+    {
+     "title": "3. Messaging semantics the protocol relies on",
+     "tokens": 1866
+    },
+    {
+     "title": "4. Lifecycle flows",
+     "tokens": 2337
+    },
+    {
+     "title": "5. Host-neutral core",
+     "tokens": 939
+    },
+    {
+     "title": "6. State files",
+     "tokens": 1004
+    },
+    {
+     "title": "7. Tests",
+     "tokens": 704
+    },
+    {
+     "title": "8. Host operations interface (derived)",
+     "tokens": 982
+    },
+    {
+     "title": "9. Porting notes",
+     "tokens": 1022
+    }
+   ],
+   "names": {
+    "scripts": 37
+   },
+   "path": "docs/research/team-core.md",
+   "ref": false,
+   "tokens": 14287
+  }
+ ],
+ "external": {
+  "checkouts": {
+   "capsule": {
+    "path": "~/src/capsule",
+    "tokens": 340249
+   },
+   "pi": {
+    "path": "~/src/pi",
+    "tokens": 12426709
+   }
+  },
+  "systems": {
+   "pi": {
+    "checkout": "~/src/pi",
+    "docs": [
+     "docs/research/pi-durable.md",
+     "docs/research/pi-host.md"
+    ],
+    "milestones": [
+     "M0",
+     "M1",
+     "M2",
+     "M3",
+     "M4"
+    ],
+    "tokens": 21707
+   }
+  },
+  "uses": {
+   "pi": {
+    ".": 5,
+    "core/scripts": 114,
+    "core/templates": 120,
+    "core/tests": 232,
+    "core/toolkit": 116,
+    "extensions/team": 212,
+    "scripts": 2,
+    "test": 381
+   }
+  }
+ },
+ "folder": "~/src/pion",
+ "plan": [
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M0",
+   "systems": [
+    "pi"
+   ],
+   "text": "Spike on real Pi with the faux model: two members in tmux, delivery from a watcher (idle, busy, dialog open, editor text, editor not focused), ack by persistence, `agent_settled`, the hold after an aborted settle, compaction guard, lock incl. `/reload` and a second process (`refused`), resume by `--session-dir` + `--session-id`, supervisor restart, `--fork` adoption | every \u00a79.3 delivery scenario passes on Pi 1.6.0 (done: 19 of 19, staffing is M3)"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M1",
+   "systems": [
+    "pi"
+   ],
+   "text": "Mailbox, routing with grants, launcher (tmux + manual), `team_send`, `ask_human`, `team_grant`, events, health, dashboard, `/team up\\ | down\\ | status\\ | attach\\ | inbox` | unit tests + the \u00a79.3 real-Pi scenarios. **Met** with M1-c2: every M1 piece is on `main` or in its PR, and `npm test` plus `npm run test:pi` (S01-S38, normal and `PION_LAB_ENV=tokyo-de`) pass with zero tokens; the staffing scenario (S20) is M3"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M2",
+   "systems": [
+    "pi"
+   ],
+   "text": "Core host switch: template vocabulary, `hostdata` Pi readers, `team.py transcript`, metrics unit | `host = copilot`: 0 failures/errors, the only skips are the 6 `capsule_contract` tests, Node on PATH so the 7 canvas tests run; new Pi tests pass"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M3",
+   "systems": [
+    "pi"
+   ],
+   "text": "`/team create` on Pi: wizard, apply, trust check, supervisor launch; idempotent `team_staff` | end-to-end on a scratch folder with the faux model: create \u2192 staff 2 seats (one run killed and resumed) \u2192 assignment round trip \u2192 review loop with a grant. M3-a (trust): S41-S43. M3-b (`team_staff`): S20, S44, S45, S35c. M3-c (`/team create`): S46, S47. **Met** with M3-d: S48 runs exactly this exit check on real Pi 1.6.0 (faux model, zero tokens), normal and `PION_LAB_ENV=tokyo-de`, with the whole suite (S01-S48) green"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M4",
+   "systems": [
+    "pi"
+   ],
+   "text": "`share` / `join` / `sync`, metrics run, packaging, README | `pi install` from git on a clean agent dir"
+  }
+ ],
+ "repo": "pion",
+ "services": [],
+ "version": 1
+}

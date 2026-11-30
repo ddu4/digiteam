@@ -1,0 +1,1946 @@
+{
+ "activity": {
+  "areas": {
+   ".": {
+    "my_commits": 3,
+    "sessions": 0
+   },
+   ".claude-plugin": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "agents": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "bin": {
+    "my_commits": 2,
+    "sessions": 0
+   },
+   "commands": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/.": {
+    "my_commits": 2,
+    "sessions": 0
+   },
+   "core/.claude-plugin": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/commands": {
+    "my_commits": 4,
+    "sessions": 0
+   },
+   "core/extensions": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "core/scripts": {
+    "my_commits": 6,
+    "sessions": 0
+   },
+   "core/templates": {
+    "my_commits": 5,
+    "sessions": 0
+   },
+   "core/tests": {
+    "my_commits": 13,
+    "sessions": 0
+   },
+   "core/toolkit": {
+    "my_commits": 12,
+    "sessions": 0
+   },
+   "hooks": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "lib/claude_team": {
+    "my_commits": 16,
+    "sessions": 0
+   },
+   "roles": {
+    "my_commits": 1,
+    "sessions": 0
+   },
+   "tests": {
+    "my_commits": 19,
+    "sessions": 0
+   }
+  },
+  "author": null,
+  "days": 90,
+  "my_commit_sets": [
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/templates"
+   ],
+   [
+    "core/scripts",
+    "core/tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/commands",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/commands",
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/commands",
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "bin",
+    "tests"
+   ],
+   [
+    ".",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "agents",
+    "commands",
+    "hooks",
+    "lib/claude_team",
+    "roles",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/.",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    ".",
+    ".claude-plugin",
+    "bin",
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    ".",
+    "core/.",
+    "core/.claude-plugin",
+    "core/commands",
+    "core/extensions",
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ]
+  ]
+ },
+ "areas": [
+  {
+   "code_tokens": 408,
+   "files": 2,
+   "kind": "root",
+   "languages": [
+    "Markdown"
+   ],
+   "path": ".",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 408
+  },
+  {
+   "code_tokens": 185,
+   "files": 2,
+   "kind": "code",
+   "languages": [
+    "JSON"
+   ],
+   "path": ".claude-plugin",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 185
+  },
+  {
+   "code_tokens": 197,
+   "files": 6,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "path": "agents",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 197
+  },
+  {
+   "code_tokens": 673,
+   "files": 1,
+   "kind": "code",
+   "languages": [],
+   "path": "bin",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 673
+  },
+  {
+   "code_tokens": 664,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "path": "commands",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 664
+  },
+  {
+   "code_tokens": 191,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "JSON"
+   ],
+   "parent": "core",
+   "path": "core/.claude-plugin",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 191
+  },
+  {
+   "code_tokens": 5333,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/commands",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 5333
+  },
+  {
+   "code_tokens": 10870,
+   "files": 3,
+   "kind": "code",
+   "languages": [
+    "JavaScript",
+    "HTML"
+   ],
+   "parent": "core",
+   "path": "core/extensions",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 10870
+  },
+  {
+   "code_tokens": 31731,
+   "files": 7,
+   "kind": "code",
+   "languages": [
+    "Python"
+   ],
+   "parent": "core",
+   "path": "core/scripts",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 31731
+  },
+  {
+   "code_tokens": 23463,
+   "files": 21,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/templates",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 23463
+  },
+  {
+   "code_tokens": 0,
+   "files": 37,
+   "kind": "tests",
+   "languages": [
+    "Python",
+    "JSON",
+    "JavaScript"
+   ],
+   "parent": "core",
+   "path": "core/tests",
+   "test_dirs": [
+    "core/tests"
+   ],
+   "test_tokens": 138099,
+   "tokens": 138099
+  },
+  {
+   "code_tokens": 81957,
+   "files": 11,
+   "kind": "code",
+   "languages": [
+    "Python",
+    "Shell"
+   ],
+   "parent": "core",
+   "path": "core/toolkit",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 81957
+  },
+  {
+   "code_tokens": 6520,
+   "files": 3,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "parent": "core",
+   "path": "core/.",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 6520
+  },
+  {
+   "code_tokens": 44619,
+   "files": 5,
+   "kind": "docs",
+   "languages": [
+    "Markdown"
+   ],
+   "path": "docs",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 44619
+  },
+  {
+   "code_tokens": 172,
+   "files": 1,
+   "kind": "code",
+   "languages": [
+    "JSON"
+   ],
+   "path": "hooks",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 172
+  },
+  {
+   "code_tokens": 37476,
+   "files": 14,
+   "kind": "code",
+   "languages": [
+    "Python"
+   ],
+   "path": "lib/claude_team",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 37476
+  },
+  {
+   "code_tokens": 478,
+   "files": 2,
+   "kind": "code",
+   "languages": [
+    "Markdown"
+   ],
+   "path": "roles",
+   "test_dirs": [],
+   "test_tokens": 0,
+   "tokens": 478
+  },
+  {
+   "code_tokens": 0,
+   "files": 20,
+   "kind": "tests",
+   "languages": [
+    "Python",
+    "JSON"
+   ],
+   "path": "tests",
+   "test_dirs": [
+    "tests"
+   ],
+   "test_tokens": 48990,
+   "tokens": 48990
+  }
+ ],
+ "budget": 60000,
+ "coupling": {
+  "commits": 44,
+  "pairs": [
+   {
+    "a": ".",
+    "b": ".claude-plugin",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "bin",
+    "both": 1,
+    "coupling": 0.25,
+    "either": 4
+   },
+   {
+    "a": ".",
+    "b": "core/.",
+    "both": 1,
+    "coupling": 0.25,
+    "either": 4
+   },
+   {
+    "a": ".",
+    "b": "core/.claude-plugin",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": ".",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 0.33,
+    "either": 3
+   },
+   {
+    "a": ".",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.12,
+    "either": 8
+   },
+   {
+    "a": ".",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": ".",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.07,
+    "either": 15
+   },
+   {
+    "a": ".",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.07,
+    "either": 14
+   },
+   {
+    "a": ".",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 18
+   },
+   {
+    "a": ".",
+    "b": "tests",
+    "both": 2,
+    "coupling": 0.1,
+    "either": 20
+   },
+   {
+    "a": ".claude-plugin",
+    "b": "bin",
+    "both": 1,
+    "coupling": 0.5,
+    "either": 2
+   },
+   {
+    "a": ".claude-plugin",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 16
+   },
+   {
+    "a": ".claude-plugin",
+    "b": "tests",
+    "both": 1,
+    "coupling": 0.05,
+    "either": 19
+   },
+   {
+    "a": "agents",
+    "b": "commands",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "agents",
+    "b": "hooks",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "agents",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 16
+   },
+   {
+    "a": "agents",
+    "b": "roles",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "agents",
+    "b": "tests",
+    "both": 1,
+    "coupling": 0.05,
+    "either": 19
+   },
+   {
+    "a": "bin",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 17
+   },
+   {
+    "a": "bin",
+    "b": "tests",
+    "both": 2,
+    "coupling": 0.11,
+    "either": 19
+   },
+   {
+    "a": "commands",
+    "b": "hooks",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "commands",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 16
+   },
+   {
+    "a": "commands",
+    "b": "roles",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "commands",
+    "b": "tests",
+    "both": 1,
+    "coupling": 0.05,
+    "either": 19
+   },
+   {
+    "a": "core/.",
+    "b": "core/.claude-plugin",
+    "both": 1,
+    "coupling": 0.5,
+    "either": 2
+   },
+   {
+    "a": "core/.",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/.",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 0.5,
+    "either": 2
+   },
+   {
+    "a": "core/.",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.14,
+    "either": 7
+   },
+   {
+    "a": "core/.",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/.",
+    "b": "core/tests",
+    "both": 2,
+    "coupling": 0.15,
+    "either": 13
+   },
+   {
+    "a": "core/.",
+    "b": "core/toolkit",
+    "both": 2,
+    "coupling": 0.17,
+    "either": 12
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/commands",
+    "both": 1,
+    "coupling": 0.25,
+    "either": 4
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 13
+   },
+   {
+    "a": "core/.claude-plugin",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 12
+   },
+   {
+    "a": "core/commands",
+    "b": "core/extensions",
+    "both": 1,
+    "coupling": 0.25,
+    "either": 4
+   },
+   {
+    "a": "core/commands",
+    "b": "core/scripts",
+    "both": 3,
+    "coupling": 0.43,
+    "either": 7
+   },
+   {
+    "a": "core/commands",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.12,
+    "either": 8
+   },
+   {
+    "a": "core/commands",
+    "b": "core/tests",
+    "both": 4,
+    "coupling": 0.31,
+    "either": 13
+   },
+   {
+    "a": "core/commands",
+    "b": "core/toolkit",
+    "both": 4,
+    "coupling": 0.33,
+    "either": 12
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/scripts",
+    "both": 1,
+    "coupling": 0.17,
+    "either": 6
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.2,
+    "either": 5
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/tests",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 13
+   },
+   {
+    "a": "core/extensions",
+    "b": "core/toolkit",
+    "both": 1,
+    "coupling": 0.08,
+    "either": 12
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/templates",
+    "both": 1,
+    "coupling": 0.1,
+    "either": 10
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/tests",
+    "both": 6,
+    "coupling": 0.46,
+    "either": 13
+   },
+   {
+    "a": "core/scripts",
+    "b": "core/toolkit",
+    "both": 5,
+    "coupling": 0.38,
+    "either": 13
+   },
+   {
+    "a": "core/templates",
+    "b": "core/tests",
+    "both": 4,
+    "coupling": 0.29,
+    "either": 14
+   },
+   {
+    "a": "core/templates",
+    "b": "core/toolkit",
+    "both": 4,
+    "coupling": 0.31,
+    "either": 13
+   },
+   {
+    "a": "core/tests",
+    "b": "core/toolkit",
+    "both": 12,
+    "coupling": 0.92,
+    "either": 13
+   },
+   {
+    "a": "hooks",
+    "b": "lib/claude_team",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 16
+   },
+   {
+    "a": "hooks",
+    "b": "roles",
+    "both": 1,
+    "coupling": 1.0,
+    "either": 1
+   },
+   {
+    "a": "hooks",
+    "b": "tests",
+    "both": 1,
+    "coupling": 0.05,
+    "either": 19
+   },
+   {
+    "a": "lib/claude_team",
+    "b": "roles",
+    "both": 1,
+    "coupling": 0.06,
+    "either": 16
+   },
+   {
+    "a": "lib/claude_team",
+    "b": "tests",
+    "both": 16,
+    "coupling": 0.84,
+    "either": 19
+   },
+   {
+    "a": "roles",
+    "b": "tests",
+    "both": 1,
+    "coupling": 0.05,
+    "either": 19
+   }
+  ],
+  "per_area": {
+   ".": 3,
+   ".claude-plugin": 1,
+   "agents": 1,
+   "bin": 2,
+   "commands": 1,
+   "core/.": 2,
+   "core/.claude-plugin": 1,
+   "core/commands": 4,
+   "core/extensions": 1,
+   "core/scripts": 6,
+   "core/templates": 5,
+   "core/tests": 13,
+   "core/toolkit": 12,
+   "hooks": 1,
+   "lib/claude_team": 16,
+   "roles": 1,
+   "tests": 19
+  },
+  "sets": [
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/scripts",
+    "core/tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/commands",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/commands",
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/commands",
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "bin",
+    "tests"
+   ],
+   [
+    ".",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "agents",
+    "commands",
+    "hooks",
+    "lib/claude_team",
+    "roles",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/.",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    ".",
+    ".claude-plugin",
+    "bin",
+    "lib/claude_team",
+    "tests"
+   ],
+   [
+    "core/scripts",
+    "core/tests",
+    "core/toolkit"
+   ],
+   [
+    ".",
+    "core/.",
+    "core/.claude-plugin",
+    "core/commands",
+    "core/extensions",
+    "core/scripts",
+    "core/templates",
+    "core/tests",
+    "core/toolkit"
+   ]
+  ]
+ },
+ "docs": [
+  {
+   "design_sections": [
+    {
+     "names": {
+      ".claude-plugin": 1,
+      "agents": 1,
+      "bin": 1,
+      "commands": 1,
+      "core/.": 2,
+      "hooks": 1,
+      "lib/claude_team": 1,
+      "roles": 1,
+      "tests": 1
+     },
+     "terms": [
+      "hooks/hooks.json"
+     ],
+     "title": "(top)",
+     "tokens": 401
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 401
+    }
+   ],
+   "names": {
+    ".claude-plugin": 1,
+    "agents": 1,
+    "bin": 1,
+    "commands": 1,
+    "core/.": 2,
+    "hooks": 1,
+    "lib/claude_team": 1,
+    "roles": 1,
+    "tests": 1
+   },
+   "path": "README.md",
+   "ref": false,
+   "tokens": 401
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "roles": 1
+     },
+     "terms": [
+      "state.json",
+      "claude agents --json --all"
+     ],
+     "title": "6. Seat launch",
+     "tokens": 1275
+    },
+    {
+     "names": {
+      "bin": 2,
+      "commands": 1
+     },
+     "terms": [
+      "status [--json]",
+      "claude agents --json --all",
+      "team.py status --json"
+     ],
+     "title": "7.1 Commands and CLI",
+     "tokens": 523
+    },
+    {
+     "names": {
+      "core/.": 2
+     },
+     "terms": [
+      "team.toml [team] host",
+      "~/.claude/projects/*/*.jsonl",
+      "~/.claude/sessions/*.json"
+     ],
+     "title": "8. Core: capsule-team with a `claude` host",
+     "tokens": 449
+    },
+    {
+     "names": {
+      "commands": 1
+     },
+     "terms": [
+      "team_cli.py create map --folder F [--ref PATH\u2026] [--json]"
+     ],
+     "title": "8.1 Seat suggestion (a core feature, for every host)",
+     "tokens": 743
+    },
+    {
+     "names": {
+      ".claude-plugin": 1,
+      "agents": 1,
+      "bin": 1,
+      "commands": 1,
+      "core/.": 1,
+      "hooks": 1,
+      "lib/claude_team": 1,
+      "roles": 2,
+      "tests": 1
+     },
+     "terms": [],
+     "title": "9. Repository layout",
+     "tokens": 202
+    },
+    {
+     "names": {
+      "agents": 1
+     },
+     "terms": [
+      "claude agents --json --all"
+     ],
+     "title": "12. Risks",
+     "tokens": 589
+    },
+    {
+     "names": {
+      "roles": 1
+     },
+     "terms": [
+      "team.local.json",
+      "team status --json"
+     ],
+     "title": "13. Decisions",
+     "tokens": 550
+    },
+    {
+     "names": {
+      ".claude-plugin": 1,
+      "agents": 1,
+      "bin": 1,
+      "commands": 1,
+      "core/.": 2,
+      "hooks": 1,
+      "lib/claude_team": 2
+     },
+     "terms": [
+      "team.local.json",
+      "team status --json",
+      "status.json"
+     ],
+     "title": "14. Team for the build",
+     "tokens": 624
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 246
+    },
+    {
+     "title": "1. Goal and scope",
+     "tokens": 247
+    },
+    {
+     "title": "2. What the research and spikes settled",
+     "tokens": 579
+    },
+    {
+     "title": "3. Persistent seats vs Claude Code's ephemeral workers",
+     "tokens": 292
+    },
+    {
+     "title": "4. Architecture",
+     "tokens": 451
+    },
+    {
+     "title": "5. Names, files and state",
+     "tokens": 565
+    },
+    {
+     "title": "6. Seat launch",
+     "tokens": 1275
+    },
+    {
+     "title": "7. The plugin",
+     "tokens": 4
+    },
+    {
+     "title": "7.1 Commands and CLI",
+     "tokens": 523
+    },
+    {
+     "title": "7.2 Messaging hooks",
+     "tokens": 426
+    },
+    {
+     "title": "7.3 Completion and status",
+     "tokens": 97
+    },
+    {
+     "title": "7.4 Environment guard",
+     "tokens": 442
+    },
+    {
+     "title": "7.5 Compaction and reseat",
+     "tokens": 884
+    },
+    {
+     "title": "7.6 cmux view",
+     "tokens": 814
+    },
+    {
+     "title": "7.7 Human interaction",
+     "tokens": 97
+    },
+    {
+     "title": "8. Core: capsule-team with a `claude` host",
+     "tokens": 449
+    },
+    {
+     "title": "8.1 Seat suggestion (a core feature, for every host)",
+     "tokens": 743
+    },
+    {
+     "title": "9. Repository layout",
+     "tokens": 202
+    },
+    {
+     "title": "10. Milestones",
+     "tokens": 307
+    },
+    {
+     "title": "11. Spikes before M1",
+     "tokens": 160
+    },
+    {
+     "title": "12. Risks",
+     "tokens": 589
+    },
+    {
+     "title": "13. Decisions",
+     "tokens": 550
+    },
+    {
+     "title": "14. Team for the build",
+     "tokens": 624
+    }
+   ],
+   "names": {
+    ".claude-plugin": 2,
+    "agents": 3,
+    "bin": 4,
+    "commands": 4,
+    "core/.": 5,
+    "hooks": 2,
+    "lib/claude_team": 3,
+    "roles": 4,
+    "tests": 1
+   },
+   "path": "docs/design.md",
+   "ref": false,
+   "tokens": 10580
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "bin": 1
+     },
+     "terms": [
+      "claude agents [--json]",
+      "~/.claude/sessions/<pid>.json"
+     ],
+     "title": "0. TL;DR",
+     "tokens": 1037
+    },
+    {
+     "names": {
+      "agents": 1,
+      "hooks": 2
+     },
+     "terms": [
+      "agent-<id>.meta.json",
+      "cli-reference"
+     ],
+     "title": "2. Subagents (Agent tool, `.claude/agents/*.md`)",
+     "tokens": 839
+    },
+    {
+     "names": {
+      "commands": 1
+     },
+     "terms": [],
+     "title": "3.6 `/desktop`, `/remote-control`, `/btw`, others [V-doc `commands`]",
+     "tokens": 132
+    },
+    {
+     "names": {
+      "agents": 1,
+      "commands": 1,
+      "hooks": 1
+     },
+     "terms": [
+      "plugin.json"
+     ],
+     "title": "6.1 `plugin.json` fields",
+     "tokens": 239
+    },
+    {
+     "names": {
+      ".claude-plugin": 1,
+      "agents": 1,
+      "bin": 2,
+      "commands": 1,
+      "hooks": 1
+     },
+     "terms": [
+      "settings.json"
+     ],
+     "title": "6.2 Default layout",
+     "tokens": 135
+    },
+    {
+     "names": {
+      "hooks": 1
+     },
+     "terms": [],
+     "title": "6.3 Variables and monitors",
+     "tokens": 286
+    },
+    {
+     "names": {
+      "bin": 1
+     },
+     "terms": [],
+     "title": "6.4 Versions that matter (\u22642.1.252 vs newer)",
+     "tokens": 116
+    },
+    {
+     "names": {
+      "bin": 1
+     },
+     "terms": [
+      "claude agents --json"
+     ],
+     "title": "9.1 What native Claude Code gives us (build on these)",
+     "tokens": 618
+    },
+    {
+     "names": {
+      "bin": 1
+     },
+     "terms": [
+      "claude agents --json",
+      "board.jsonl",
+      "inbox/<seat>.jsonl"
+     ],
+     "title": "9.3 Suggested architecture sketch (INFERRED)",
+     "tokens": 342
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 403
+    },
+    {
+     "title": "0. TL;DR",
+     "tokens": 1037
+    },
+    {
+     "title": "1. Agent teams / teammates",
+     "tokens": 7
+    },
+    {
+     "title": "1.1 Status and gating in 2.1.252",
+     "tokens": 452
+    },
+    {
+     "title": "1.2 Spawning and display backends",
+     "tokens": 547
+    },
+    {
+     "title": "1.3 Messaging between teammates",
+     "tokens": 503
+    },
+    {
+     "title": "1.4 Lifecycle, identity, configuration",
+     "tokens": 486
+    },
+    {
+     "title": "2. Subagents (Agent tool, `.claude/agents/*.md`)",
+     "tokens": 839
+    },
+    {
+     "title": "3. Session primitives",
+     "tokens": 6
+    },
+    {
+     "title": "3.1 CLI flags (all from `claude --help` on 2.1.252) [V-local]",
+     "tokens": 628
+    },
+    {
+     "title": "3.2 Subcommands (2.1.252) [V-local `claude <cmd> --help`]",
+     "tokens": 271
+    },
+    {
+     "title": "3.3 Background sessions / agent view (research preview) [V-doc `agent-view`, V-CL]",
+     "tokens": 548
+    },
+    {
+     "title": "3.4 Resuming, concurrency, naming [V-doc `sessions`]",
+     "tokens": 164
+    },
+    {
+     "title": "3.5 Headless long-lived sessions [V-doc `headless`, `cli-reference`, `agent-sdk/streaming-vs-single-mode`]",
+     "tokens": 243
+    },
+    {
+     "title": "3.6 `/desktop`, `/remote-control`, `/btw`, others [V-doc `commands`]",
+     "tokens": 132
+    },
+    {
+     "title": "4. Injecting messages into an already-running session \u2014 full matrix",
+     "tokens": 1627
+    },
+    {
+     "title": "5. Hooks in 2.1.252",
+     "tokens": 448
+    },
+    {
+     "title": "6. Plugin system (what a plugin can ship) [V-doc `plugins-reference`, `plugins/components`]",
+     "tokens": 23
+    },
+    {
+     "title": "6.1 `plugin.json` fields",
+     "tokens": 239
+    },
+    {
+     "title": "6.2 Default layout",
+     "tokens": 135
+    },
+    {
+     "title": "6.3 Variables and monitors",
+     "tokens": 286
+    },
+    {
+     "title": "6.4 Versions that matter (\u22642.1.252 vs newer)",
+     "tokens": 116
+    },
+    {
+     "title": "7. Other 2.1.x features relevant to \"persistent named team members\"",
+     "tokens": 694
+    },
+    {
+     "title": "8. Local `~/.claude` inventory (structure only) [V-local]",
+     "tokens": 464
+    },
+    {
+     "title": "9. Implications for a persistent-seat team plugin",
+     "tokens": 13
+    },
+    {
+     "title": "9.1 What native Claude Code gives us (build on these)",
+     "tokens": 618
+    },
+    {
+     "title": "9.2 Gaps / risks to design around",
+     "tokens": 1088
+    },
+    {
+     "title": "9.3 Suggested architecture sketch (INFERRED)",
+     "tokens": 342
+    },
+    {
+     "title": "9.4 Open questions worth a quick live spike (each costs a few tokens; needs `/login` first)",
+     "tokens": 214
+    }
+   ],
+   "names": {
+    ".claude-plugin": 1,
+    "agents": 3,
+    "bin": 6,
+    "commands": 3,
+    "hooks": 5
+   },
+   "path": "docs/research/claude-code.md",
+   "ref": false,
+   "tokens": 12588
+  },
+  {
+   "design_sections": [],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 123
+    },
+    {
+     "title": "Environment",
+     "tokens": 324
+    },
+    {
+     "title": "TL;DR",
+     "tokens": 658
+    },
+    {
+     "title": "1. Claude Code in Desktop (the Code tab)",
+     "tokens": 11
+    },
+    {
+     "title": "1.1 What it offers today (VERIFIED, https://code.claude.com/docs/en/desktop)",
+     "tokens": 430
+    },
+    {
+     "title": "1.2 How Desktop finds sessions (VERIFIED from local files)",
+     "tokens": 399
+    },
+    {
+     "title": "1.3 Moving a CLI session to Desktop (VERIFIED)",
+     "tokens": 451
+    },
+    {
+     "title": "1.4 Other `claude://` deep links",
+     "tokens": 350
+    },
+    {
+     "title": "1.5 Does Desktop show teams, teammates or subagents?",
+     "tokens": 94
+    },
+    {
+     "title": "2. Remote Control (VERIFIED from https://code.claude.com/docs/en/remote-control unless noted)",
+     "tokens": 1229
+    },
+    {
+     "title": "3. Local install inspection (read-only; shapes only, no private values)",
+     "tokens": 720
+    },
+    {
+     "title": "4. Other non-invasive ways to show the team in Desktop",
+     "tokens": 14
+    },
+    {
+     "title": "4.1 An MCP server or Desktop Extension exposing team tools and resources (VERIFIED feasible)",
+     "tokens": 297
+    },
+    {
+     "title": "4.2 MCP Apps (an interactive UI in the conversation) (VERIFIED)",
+     "tokens": 499
+    },
+    {
+     "title": "4.3 Code-tab Browser pane with a local web dashboard (VERIFIED feature)",
+     "tokens": 220
+    },
+    {
+     "title": "4.4 A claude.ai artifact published by the supervisor (VERIFIED feature)",
+     "tokens": 182
+    },
+    {
+     "title": "4.5 Claude \"Projects\" (VERIFIED, https://code.claude.com/docs/en/claude-projects)",
+     "tokens": 162
+    },
+    {
+     "title": "4.6 Not viable or not recommended",
+     "tokens": 103
+    },
+    {
+     "title": "5. Local reference: pion's \"desktop\" (VERIFIED, read-only)",
+     "tokens": 466
+    },
+    {
+     "title": "Options ranked: showing team seats in Claude Desktop without modifying the app",
+     "tokens": 1214
+    },
+    {
+     "title": "Sources",
+     "tokens": 368
+    }
+   ],
+   "names": {},
+   "path": "docs/research/claude-desktop.md",
+   "ref": false,
+   "tokens": 8329
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "commands": 1
+     },
+     "terms": [
+      "~/.config/cmux/cmux.json",
+      "./.cmux/cmux.json",
+      "./cmux.json",
+      ".cmux/dock.json"
+     ],
+     "title": "4. Layout persistence / declarative config (VERIFIED)",
+     "tokens": 329
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 74
+    },
+    {
+     "title": "0. Environment facts (VERIFIED)",
+     "tokens": 446
+    },
+    {
+     "title": "1. Object model and terminology",
+     "tokens": 8
+    },
+    {
+     "title": "1.1 Hierarchy (VERIFIED: https://cmux.com/docs/concepts, `skills/cmux/SKILL.md`, `cmux tree --help`)",
+     "tokens": 525
+    },
+    {
+     "title": "1.2 What each level gives you (relevant to team/seat)",
+     "tokens": 366
+    },
+    {
+     "title": "2. CLI and socket API",
+     "tokens": 6
+    },
+    {
+     "title": "2.1 Command inventory (VERIFIED from `cmux --help` + per-command `--help` on 0.64.22 unless marked)",
+     "tokens": 1333
+    },
+    {
+     "title": "2.2 Socket protocol (VERIFIED: https://cmux.com/docs/api; contract \"Control-socket admission and deadlines\")",
+     "tokens": 410
+    },
+    {
+     "title": "2.3 Access / auth (VERIFIED unless noted)",
+     "tokens": 601
+    },
+    {
+     "title": "3. Claude Code integration in cmux",
+     "tokens": 9
+    },
+    {
+     "title": "3.1 The `claude` wrapper / hooks (VERIFIED: `Resources/bin/cmux-claude-wrapper`; docs/agent-hooks.md)",
+     "tokens": 577
+    },
+    {
+     "title": "3.2 `cmux claude-teams` (VERIFIED: https://cmux.com/docs/agent-integrations/claude-code-teams; CLI strings)",
+     "tokens": 321
+    },
+    {
+     "title": "3.3 Session restore / persistence (VERIFIED: README \"Session restore\"; https://cmux.com/docs/session-restore)",
+     "tokens": 484
+    },
+    {
+     "title": "4. Layout persistence / declarative config (VERIFIED)",
+     "tokens": 329
+    },
+    {
+     "title": "5. Prior local integration: pion (`~/src/pion`)",
+     "tokens": 15
+    },
+    {
+     "title": "5.1 What it built (VERIFIED: `extensions/team/cmux-view.ts`, `docs/design.md` \u00a76 and \u00a77.5, its review notes)",
+     "tokens": 436
+    },
+    {
+     "title": "5.2 Pitfalls/lessons recorded",
+     "tokens": 728
+    },
+    {
+     "title": "6. Limitations / risks",
+     "tokens": 617
+    },
+    {
+     "title": "7. Recommended cmux mapping for supervisor + seats",
+     "tokens": 338
+    },
+    {
+     "title": "Option A \u2014 team = Workspace Group, supervisor = anchor workspace, each seat = its own workspace (recommended)",
+     "tokens": 418
+    },
+    {
+     "title": "Option B \u2014 team = one workspace, supervisor = main pane, seats = splits (or surfaces/tabs in a pane)",
+     "tokens": 317
+    },
+    {
+     "title": "Trade-off summary",
+     "tokens": 282
+    },
+    {
+     "title": "Key sources",
+     "tokens": 324
+    }
+   ],
+   "names": {
+    "commands": 1
+   },
+   "path": "docs/research/cmux.md",
+   "ref": false,
+   "tokens": 8977
+  },
+  {
+   "design_sections": [
+    {
+     "names": {
+      "agents": 2
+     },
+     "terms": [
+      "claude agents --json",
+      "~/.claude/sessions/<pid>.json"
+     ],
+     "title": "(top)",
+     "tokens": 1178
+    },
+    {
+     "names": {
+      "agents": 1
+     },
+     "terms": [
+      "~/.claude/projects/-private-tmp-ct-m0-root/<sid>.jsonl",
+      "claude agents --json --all",
+      "~/.claude/jobs/<id>/state.json",
+      "agents --json",
+      "state.json",
+      "agents --json --all",
+      "installed_plugins.json"
+     ],
+     "title": "M0: design \u00a711 spikes (2026-11-28, Claude Code 2.1.332, claude.ai login, Haiku 5.5, /tmp/ct-m0)",
+     "tokens": 2781
+    }
+   ],
+   "headings": [
+    {
+     "title": "(top)",
+     "tokens": 1178
+    },
+    {
+     "title": "Peer guard defaults",
+     "tokens": 185
+    },
+    {
+     "title": "M0: design \u00a711 spikes (2026-11-28, Claude Code 2.1.332, claude.ai login, Haiku 5.5, /tmp/ct-m0)",
+     "tokens": 2781
+    }
+   ],
+   "names": {
+    "agents": 3
+   },
+   "path": "docs/research/spikes.md",
+   "ref": false,
+   "tokens": 4145
+  }
+ ],
+ "external": {
+  "checkouts": {
+   "capsule": {
+    "path": "~/src/capsule",
+    "tokens": 340249
+   },
+   "pi": {
+    "path": "~/src/pi",
+    "tokens": 12426709
+   },
+   "pion": {
+    "path": "~/src/pion",
+    "tokens": 492481
+   }
+  },
+  "systems": {
+   "claude-code": {
+    "checkout": null,
+    "docs": [
+     "docs/research/claude-code.md"
+    ],
+    "milestones": [],
+    "tokens": 12588
+   },
+   "claude-desktop": {
+    "checkout": null,
+    "docs": [
+     "docs/research/claude-desktop.md"
+    ],
+    "milestones": [],
+    "tokens": 8329
+   },
+   "cmux": {
+    "checkout": null,
+    "docs": [
+     "docs/research/cmux.md"
+    ],
+    "milestones": [
+     "M2"
+    ],
+    "tokens": 8977
+   },
+   "spikes": {
+    "checkout": null,
+    "docs": [
+     "docs/research/spikes.md"
+    ],
+    "milestones": [
+     "M0"
+    ],
+    "tokens": 4145
+   }
+  },
+  "uses": {
+   "claude-code": {
+    ".": 5,
+    ".claude-plugin": 2,
+    "commands": 2,
+    "core/.": 7,
+    "core/commands": 9,
+    "core/scripts": 15,
+    "core/templates": 1,
+    "core/tests": 12,
+    "core/toolkit": 17,
+    "lib/claude_team": 12,
+    "roles": 2,
+    "tests": 13
+   },
+   "cmux": {
+    ".": 2,
+    ".claude-plugin": 2,
+    "commands": 1,
+    "core/.": 1,
+    "core/commands": 3,
+    "core/scripts": 1,
+    "core/templates": 3,
+    "core/tests": 5,
+    "core/toolkit": 18,
+    "lib/claude_team": 141,
+    "tests": 156
+   },
+   "spikes": {
+    "lib/claude_team": 6,
+    "tests": 1
+   }
+  }
+ },
+ "folder": "~/src/claude-team",
+ "plan": [
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M0",
+   "systems": [
+    "spikes"
+   ],
+   "text": "Remaining spikes (\u00a711) | each answered in `research/spikes.md`"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M1",
+   "systems": [],
+   "text": "Seat runtime: `staff/up/down/wake/status/doctor`, env guard, wake-on-send and mail-log hooks, role agents | supervisor + 2 Haiku seats from a scratch root: envelope \u2192 report round trip; a stopped seat woken by a send; a tainted daemon refused"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M2",
+   "systems": [
+    "cmux"
+   ],
+   "text": "cmux view: `view/watch`, pills, notifications, reconcile | the human's run in cmux: group appears, pills track state, a needs-input notification, cmux restart \u2192 `view` reconciles, no seat holds `CMUX_*`"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M3",
+   "systems": [],
+   "text": "Core `claude` host: vocabulary, kickoffs, readers, `/team create` end to end | scratch folder \u2192 create \u2192 staff 2 seats \u2192 assignment round trip \u2192 review loop (2 rounds)"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M3s",
+   "systems": [],
+   "text": "Seat suggestion (\u00a78.1): `create map`, area proposals, canvas and wizard show `why` | on this repo and on pion, the proposal matches \u00a714 and pion \u00a714 within one seat; repo mode unchanged (core tests)"
+  },
+  {
+   "areas": [],
+   "doc": "docs/design.md",
+   "id": "M4",
+   "systems": [],
+   "text": "`reseat`, `compact`, metrics, share/join, packaging | install from the marketplace on a clean `~/.claude`"
+  }
+ ],
+ "repo": "claude-team",
+ "services": [],
+ "version": 1
+}

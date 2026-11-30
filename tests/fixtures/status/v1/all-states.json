@@ -1,0 +1,234 @@
+{
+ "schema": "claude-team/status",
+ "version": 1,
+ "generated_at": "2026-11-28T12:00:00Z",
+ "team": "acme",
+ "root": "/Users/me/work/acme",
+ "source": {
+  "ok": true,
+  "error": null,
+  "board_error": null
+ },
+ "members": [
+  {
+   "member": "supervisor",
+   "name": "acme:supervisor",
+   "role": "supervisor",
+   "staffing": "active",
+   "staffed": true,
+   "state": "working",
+   "waiting_for": null,
+   "job_id": "5a5a5a5a",
+   "session_id": "5a5a5a5a-0000-4000-8000-000000005a5a",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 101,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "5a5a5a5a",
+    "kind": "background",
+    "state": "working",
+    "status": "busy",
+    "name": "acme:supervisor",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "core",
+   "name": "acme:core",
+   "role": "repo",
+   "staffing": "active",
+   "staffed": true,
+   "state": "needs_input",
+   "waiting_for": "input needed",
+   "job_id": "c0c0c0c0",
+   "session_id": "c0c0c0c0-0000-4000-8000-00000000c0c0",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 102,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "c0c0c0c0",
+    "kind": "background",
+    "state": "blocked",
+    "status": "waiting",
+    "name": "acme:core",
+    "startedAt": 1764331200000,
+    "waitingFor": "input needed"
+   }
+  },
+  {
+   "member": "cmux",
+   "name": "acme:cmux",
+   "role": "repo",
+   "staffing": "active",
+   "staffed": true,
+   "state": "idle",
+   "waiting_for": null,
+   "job_id": "c1c1c1c1",
+   "session_id": "c1c1c1c1-0000-4000-8000-00000000c1c1",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 103,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "c1c1c1c1",
+    "kind": "background",
+    "state": "done",
+    "status": "idle",
+    "name": "acme:cmux",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "runtime",
+   "name": "acme:runtime",
+   "role": "repo",
+   "staffing": "active",
+   "staffed": true,
+   "state": "starting",
+   "waiting_for": null,
+   "job_id": "d1d1d1d1",
+   "session_id": "d1d1d1d1-0000-4000-8000-00000000d1d1",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 104,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "d1d1d1d1",
+    "kind": "background",
+    "state": "working",
+    "status": null,
+    "name": "acme:runtime",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "reviewer",
+   "name": "acme:reviewer",
+   "role": "reviewer",
+   "staffing": "active",
+   "staffed": true,
+   "state": "stopped",
+   "waiting_for": null,
+   "job_id": "e1e1e1e1",
+   "session_id": "e1e1e1e1-0000-4000-8000-00000000e1e1",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": null,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "e1e1e1e1",
+    "kind": "background",
+    "state": "done",
+    "status": null,
+    "name": "acme:reviewer",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "presenter",
+   "name": "acme:presenter",
+   "role": "presenter",
+   "staffing": "active",
+   "staffed": true,
+   "state": "down",
+   "waiting_for": null,
+   "job_id": "f1f1f1f1",
+   "session_id": "f1f1f1f1-0000-4000-8000-00000000f1f1",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": null,
+   "down": {
+    "at": "2026-11-28T11:00:00Z",
+    "by": "supervisor"
+   },
+   "problems": [],
+   "claude": {
+    "id": "f1f1f1f1",
+    "kind": "background",
+    "state": "stopped",
+    "status": null,
+    "name": "acme:presenter",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "ops",
+   "name": "acme:ops",
+   "role": "ops",
+   "staffing": "active",
+   "staffed": true,
+   "state": "failed",
+   "waiting_for": null,
+   "job_id": "a2a2a2a2",
+   "session_id": "a2a2a2a2-0000-4000-8000-00000000a2a2",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": null,
+   "down": null,
+   "problems": [],
+   "claude": {
+    "id": "a2a2a2a2",
+    "kind": "background",
+    "state": "failed",
+    "status": null,
+    "name": "acme:ops",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "docs",
+   "name": "acme:docs",
+   "role": "repo",
+   "staffing": "active",
+   "staffed": true,
+   "state": "absent",
+   "waiting_for": null,
+   "job_id": "b2b2b2b2",
+   "session_id": "b2b2b2b2-0000-4000-8000-00000000b2b2",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": null,
+   "down": null,
+   "problems": [],
+   "claude": null
+  },
+  {
+   "member": "later",
+   "name": "acme:later",
+   "role": "repo",
+   "staffing": "lazy",
+   "staffed": false,
+   "state": "absent",
+   "waiting_for": null,
+   "job_id": null,
+   "session_id": null,
+   "generation": null,
+   "launched_at": null,
+   "pid": null,
+   "down": null,
+   "problems": [
+    "not_staffed"
+   ],
+   "claude": null
+  }
+ ],
+ "orphans": [],
+ "assignments": [
+  {
+   "id": "A-021",
+   "type": "task",
+   "seat": "runtime",
+   "summary": "PR 3: hooks, role agents, commands/team.md",
+   "status": "open",
+   "links": ""
+  }
+ ],
+ "guard": null
+}

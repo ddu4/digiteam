@@ -1,0 +1,9 @@
+{"team": {"name": "demo", "host": "pi", "folder": "/tmp/t/root", "profile": "dev", "sharing": "personal",
+          "git_init": false, "light": false},
+ "seat": [{"name": "api", "role": "repo", "repos": ["api"], "staffing": "active",
+           "sources": ["019a1b2c-3d4e-7f60-8a9b-0c1d2e3f4a5b"]},
+          {"name": "reviewer", "role": "reviewer", "staffing": "active"},
+          {"name": "web", "role": "repo", "repos": ["web"], "staffing": "lazy",
+           "reuse": "019a1b2c-3d4e-7f60-8a9b-0c1d2e3f4a5c"}],
+ "harvest": {},
+ "pi": {"stall_minutes": 10, "hung_minutes": 20}}

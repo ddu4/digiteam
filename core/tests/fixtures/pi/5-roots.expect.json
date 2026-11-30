@@ -1,0 +1,31 @@
+{
+ "fixture": "roots",
+ "agentDir": "5-roots/agent",
+ "sessionRoots": [
+  "5-roots/custom"
+ ],
+ "note": "list_threads over agent/sessions/*/, the custom root (flat; its header cwd is elsewhere) and agent/teams/*/sessions/ finds exactly these",
+ "threads": [
+  {
+   "file": "agent/sessions/--tmp-team-fixture-root--/2026-11-22T01-51-07-510Z_01a200f3-30f5-746f-bd7e-c446ee5f90fc.jsonl",
+   "id": "01a200f3-30f5-746f-bd7e-c446ee5f90fc",
+   "cwd": "/tmp/team-fixture/root",
+   "name": null,
+   "firstUserText": "a thread in the per-cwd default dir"
+  },
+  {
+   "file": "custom/2026-11-22T01-51-07-741Z_01a200f3-31dc-704f-8db8-9f00219b60c4.jsonl",
+   "id": "01a200f3-31dc-704f-8db8-9f00219b60c4",
+   "cwd": "/tmp/team-fixture/elsewhere",
+   "name": null,
+   "firstUserText": "a thread in a flat custom dir"
+  },
+  {
+   "file": "agent/teams/fx-e9a241e6/sessions/2026-11-22T01-50-58-231Z_a854d771-efbb-4248-ba2a-0c2f4c5cbc4a.jsonl",
+   "id": "a854d771-efbb-4248-ba2a-0c2f4c5cbc4a",
+   "cwd": "/tmp/team-fixture/root",
+   "name": "fx: api",
+   "firstUserText": "a question from the human"
+  }
+ ]
+}

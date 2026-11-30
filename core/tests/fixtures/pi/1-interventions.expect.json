@@ -1,0 +1,137 @@
+{
+ "fixture": "interventions",
+ "pi": "1.6.0",
+ "generator": "test/pi/fixtures.gen.ts",
+ "provenance": {
+  "pi": [
+   "piSessionStats",
+   "piContext",
+   "context.piWithTrailingEstimate"
+  ],
+  "derived": [
+   "sessionId",
+   "header",
+   "name",
+   "teamIds",
+   "entryTypes",
+   "humanInput",
+   "context.usageOnly",
+   "transcript"
+  ]
+ },
+ "sessionId": "a854d771-efbb-4248-ba2a-0c2f4c5cbc4a",
+ "header": {
+  "cwd": "/tmp/team-fixture/root"
+ },
+ "name": "fx: api",
+ "teamIds": [
+  "m-01M80F63QNZB1FQ3A8CKN0SWWR",
+  "m-01M80F6493C6WHQCHJ147YAEF5"
+ ],
+ "entryTypes": {
+  "model_change": 1,
+  "thinking_level_change": 1,
+  "session_info": 1,
+  "message": 7,
+  "custom_message": 2
+ },
+ "humanInput": {
+  "userMessages": 1,
+  "askHumanCalls": 1,
+  "total": 2
+ },
+ "piSessionStats": {
+  "sessionFile": "/tmp/team-fixture/scratch/rpc-2026-11-22T01-50-58-231Z_a854d771-efbb-4248-ba2a-0c2f4c5cbc4a.jsonl",
+  "sessionId": "a854d771-efbb-4248-ba2a-0c2f4c5cbc4a",
+  "userMessages": 1,
+  "assistantMessages": 4,
+  "toolCalls": 1,
+  "toolResults": 1,
+  "totalMessages": 7,
+  "tokens": {
+   "input": 0,
+   "output": 70,
+   "cacheRead": 5138,
+   "cacheWrite": 1801,
+   "total": 7009
+  },
+  "cost": 0,
+  "contextUsage": {
+   "tokens": 1807,
+   "contextWindow": 128000,
+   "percent": 1.41171875
+  }
+ },
+ "context": {
+  "usageOnly": 1807,
+  "piWithTrailingEstimate": 1807
+ },
+ "transcript": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F63QNZB1FQ3A8CKN0SWWR from supervisor → api · envelope]\na task from the supervisor"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F63QNZB1FQ3A8CKN0SWWR from supervisor → api · envelope]"
+  ],
+  [
+   "user",
+   "a question from the human"
+  ],
+  [
+   "assistant",
+   "ack: a question from the human"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F6493C6WHQCHJ147YAEF5 from supervisor → api · envelope]\nneed a decision\n#tool ask_human {\"question\":\"Proceed?\",\"choices\":[\"yes\",\"no\"]}"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F6493C6WHQCHJ147YAEF5 from supervisor → api · envelope]\n→ ask_human({\"question\":\"Proceed?\",\"choices\":[\"yes\",\"no\"]})"
+  ],
+  [
+   "toolResult",
+   "yes"
+  ],
+  [
+   "assistant",
+   "tool ask_human done: yes"
+  ]
+ ],
+ "piContext": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F63QNZB1FQ3A8CKN0SWWR from supervisor → api · envelope]\na task from the supervisor"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F63QNZB1FQ3A8CKN0SWWR from supervisor → api · envelope]"
+  ],
+  [
+   "user",
+   "a question from the human"
+  ],
+  [
+   "assistant",
+   "ack: a question from the human"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F6493C6WHQCHJ147YAEF5 from supervisor → api · envelope]\nneed a decision\n#tool ask_human {\"question\":\"Proceed?\",\"choices\":[\"yes\",\"no\"]}"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F6493C6WHQCHJ147YAEF5 from supervisor → api · envelope]\n→ ask_human({\"question\":\"Proceed?\",\"choices\":[\"yes\",\"no\"]})"
+  ],
+  [
+   "toolResult",
+   "yes"
+  ],
+  [
+   "assistant",
+   "tool ask_human done: yes"
+  ]
+ ]
+}

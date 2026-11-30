@@ -1,0 +1,10 @@
+# core/ = ddu4/pion's core/ at source_commit, unmodified: capsule-team (upstream_*) plus pion's host switch
+# (team.toml [team] host = "copilot" | "pi"). claude-team adds host = "claude" as one more host-keyed delta.
+source_repo = ddu4/pion
+source_path = core
+source_commit = 3a2a6d03f57ed906da39254d89693d99aaab3605
+source_archived = 2026-11-27
+upstream_repo = ddu4/capsule
+upstream_path = plugins/capsule-team
+upstream_commit = 9bc1e14a3db96011c54c2aefdb46fdde131379ed
+upstream_version = 0.4.0

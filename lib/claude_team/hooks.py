@@ -1,0 +1,212 @@
+"""The plugin's hooks (design §7.2), run as `team hook <event>` from hooks/hooks.json with the hook input on stdin:
+
+- `pre-send` (PreToolUse, SendMessage): when `to` names a member of this root's team, `wake` it; deny the send with
+  wake's "NOT delivered" line unless wake succeeds (runtime--core §2.2 "wake by state");
+- `post-send` (PostToolUse, SendMessage): append the send to `.team/run/mail.jsonl`;
+- `session-start` (SessionStart, members only): the roster and open assignments as context, and a warning when the
+  session's env holds terminal-control names.
+
+A hook runs in every session where the plugin is enabled, so outside a team it prints nothing and allows: no live
+`.team/` above CLAUDE_PROJECT_DIR or the input's cwd, a team that isn't on the claude host, or a target that isn't a
+member. The root never comes from a team environment variable (runtime--core §2.1).
+"""
+import json
+import os
+
+from . import envguard, lifecycle
+from .errors import OK, TeamError
+from .root import find_root
+
+EVENTS = ("pre-send", "post-send", "session-start")
+LINE_MAX = 200
+
+
+def read_input(stream):
+    try:
+        data = json.load(stream)
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def team_ctx(inp, env, make_ctx=lifecycle.make_ctx):
+    """The team this session belongs to, or None (not a team session, or not ours to act on)."""
+    try:
+        root = find_root(None, cwd=inp.get("cwd") or os.getcwd(), project_dir=env.get("CLAUDE_PROJECT_DIR"))
+        ctx = make_ctx(root)
+    except TeamError:
+        return None
+    ctx.caller_session = inp.get("session_id") or env.get("CLAUDE_CODE_SESSION_ID") or None
+    return ctx
+
+
+def _target(inp):
+    if inp.get("tool_name") != "SendMessage":
+        return None
+    ti = inp.get("tool_input") if isinstance(inp.get("tool_input"), dict) else {}
+    to = ti.get("to") or ti.get("recipient")
+    return to.strip() if isinstance(to, str) and to.strip() else None
+
+
+def member_named(ctx, records, name):
+    """The member of this team whose recorded session name is `name` (names are opaque: never parsed)."""
+    return next((m for m in ctx.team.members() if (records.get(m) or {}).get("name") == name), None)
+
+
+def down_by_launch_record(ctx, name):
+    """Without core: the member whose launch record names `name` and that has a down record → its refusal line."""
+    for m in ctx.team.members():
+        argv = (ctx.run.launch(m) or {}).get("argv") or []
+        if "--name" in argv and argv[argv.index("--name") + 1:argv.index("--name") + 2] == [name]:
+            down = ctx.run.down(m)
+            if down:
+                return lifecycle.held_line(m, down)
+    return None
+
+
+def deny(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                   "permissionDecisionReason": reason}}
+
+
+def pre_send(inp, env, make_ctx=lifecycle.make_ctx):
+    to = _target(inp)
+    if not to:
+        return None
+    ctx = team_ctx(inp, env, make_ctx)
+    if ctx is None:
+        return None
+    try:
+        records = ctx.core.members()
+    except TeamError as e:
+        held = down_by_launch_record(ctx, to)  # runtime's own files still say who is down
+        if held:
+            return deny(held)
+        return {"systemMessage": f"digiteam: can't read the team at {ctx.root} ({e}); the send to {to} was not "
+                                 "checked: if that member is stopped it won't receive it (nothing queues)"}
+    member = member_named(ctx, records, to)
+    if member is None:
+        return None
+    try:
+        r = lifecycle.wake(ctx, member, records=records)
+    except TeamError as e:
+        return deny(f"NOT delivered: {e}")
+    return None if r.code == OK else deny(r.detail)
+
+
+def _response(inp):
+    resp = inp.get("tool_response")
+    if isinstance(resp, str):
+        try:
+            resp = json.loads(resp)
+        except ValueError:
+            return {}
+    return resp if isinstance(resp, dict) else {}
+
+
+def first_line(ti):
+    text = next((ti[k] for k in ("message", "content") if isinstance(ti.get(k), str) and ti[k].strip()), "")
+    line = text.strip().splitlines()[0] if text.strip() else ""
+    return line if len(line) <= LINE_MAX else line[:LINE_MAX - 1] + "…"
+
+
+def post_send(inp, env, make_ctx=lifecycle.make_ctx):
+    to = _target(inp)
+    if not to:
+        return None
+    resp = _response(inp)
+    if resp.get("success") is False:
+        return None
+    ctx = team_ctx(inp, env, make_ctx)
+    if ctx is None:
+        return None
+    try:
+        records = ctx.core.members()
+    except TeamError:
+        return None  # the log is best effort: the send already happened
+    to_member = member_named(ctx, records, to)
+    try:
+        from_member = session_member(ctx, records)  # a fresh seat can send before `team staff` records it
+    except TeamError:
+        from_member = ctx.caller(records)
+    if to_member is None and from_member is None:
+        return None
+    sender = from_member or (f"session:{ctx.caller_session}" if ctx.caller_session else "unknown")
+    ctx.run.append_mail({"at": ctx.clock(), "from": sender, "to": to_member or to, "msg_id": resp.get("msg_id"),
+                         "line": first_line(inp.get("tool_input") or {})})
+    return None
+
+
+def session_member(ctx, records):
+    """The member this session runs as: by its recorded session id, else (a fresh launch that `team staff` hasn't
+    recorded yet) by the name on its job's row."""
+    m = ctx.caller(records)
+    if m or not ctx.caller_session:
+        return m
+    row = next((r for r in ctx.claude.agents() if r.session_id == ctx.caller_session and r.background), None)
+    return member_named(ctx, records, row.name) if row is not None else None
+
+
+def roster(doc, me):
+    lines = [f"digiteam: you are `{me}` of the team `{doc['team']}` (root {doc['root']}). Members; send with "
+             "SendMessage to the name, even when ListAgents doesn't list it:"]
+    for m in doc["members"]:
+        if m["staffed"]:
+            lines.append(f"- {m['member']}: `{m['name']}` ({m['state']})" + (" ← you" if m["member"] == me else ""))
+    unstaffed = [m["member"] for m in doc["members"] if not m["staffed"]]
+    if unstaffed:
+        lines.append(f"Not staffed: {', '.join(unstaffed)}.")
+    if doc["assignments"]:
+        lines.append("Open assignments:")
+        lines += [f"- {a.get('id', '')} {a.get('seat', '')}: {str(a.get('summary', ''))[:100]} [{a.get('status', '')}]"
+                  for a in doc["assignments"][:20]]
+    return "\n".join(lines)
+
+
+def env_warning(env):
+    names = sorted(n for n in env if envguard.is_terminal_control(n) or envguard.is_team_name(n))
+    if not names:
+        return None
+    return (f"digiteam: this session's environment holds terminal-control or team names ({', '.join(names)}): the "
+            "claude daemon was started from a terminal and hands them to every seat. Run `.team/bin/team doctor`; "
+            "the fix is `team down`, `claude daemon stop --any`, then `team up`.")
+
+
+def session_start(inp, env, make_ctx=lifecycle.make_ctx):
+    ctx = team_ctx(inp, env, make_ctx)
+    if ctx is None:
+        return None
+    try:
+        records = ctx.core.members()
+        me = session_member(ctx, records)
+    except TeamError:
+        return None
+    if me is None:
+        return None
+    try:
+        context = roster(lifecycle.status_doc(ctx), me)
+    except TeamError as e:
+        context = f"digiteam: you are `{me}` of the team `{ctx.team.name}`; the roster is unavailable ({e})."
+    warning = env_warning(env)
+    out = {"hookSpecificOutput": {"hookEventName": "SessionStart",
+                                  "additionalContext": context + (f"\n\n{warning}" if warning else "")}}
+    if warning:
+        out["systemMessage"] = warning
+    return out
+
+
+HANDLERS = {"pre-send": pre_send, "post-send": post_send, "session-start": session_start}
+
+
+def run(event, stdin, stdout, env=None, make_ctx=lifecycle.make_ctx):
+    """Always exit 0: a hook's decision travels in its JSON output. An internal error lets the tool run (a send to a
+    live member must not depend on this hook) and tells the human."""
+    env = dict(os.environ) if env is None else env
+    inp = read_input(stdin)
+    try:
+        out = HANDLERS[event](inp, env, make_ctx)
+    except Exception as e:  # noqa: BLE001 — never break the session over a hook bug
+        out = {"systemMessage": f"digiteam hook {event}: internal error ({type(e).__name__}: {e}); not checked"}
+    if out:
+        stdout.write(json.dumps(out) + "\n")
+    return OK

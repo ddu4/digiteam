@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>digiteam: a tutorial</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #FFFFFF; --surface: #F6F8FA; --border: #D1D9E0; --fg: #1F2328; --muted: #59636E;
+    --blue: #0969DA; --green: #1A7F37; --purple: #8250DF; --orange: #BC4C00; --yellow: #9A6700; --red: #CF222E;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 8px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  .lede { font-size: 18px; color: var(--muted); margin: 0; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+  h2 .n { color: var(--muted); font-weight: 400; margin-right: 6px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  a { color: var(--blue); }
+  code { font: 0.9em var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+  pre { font: 13px/1.5 var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; border: 0; padding: 0; white-space: pre; font-size: 1em; }
+  pre.wrap code { white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); padding: 7px 12px 7px 0; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  td code { white-space: nowrap; }
+  td.k { width: 34%; }
+  table.rules td:first-child { white-space: nowrap; }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; margin: 24px 0; }
+  .toc ol { margin: 4px 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  .toc li { margin: 2px 0; }
+  .note { border-left: 4px solid var(--blue); background: var(--surface); padding: 10px 14px; margin: 16px 0; border-radius: 0 6px 6px 0; }
+  .note.warn { border-left-color: var(--yellow); }
+  .note.ok { border-left-color: var(--green); }
+  .note p { margin: 4px 0; }
+  .note > strong:first-child { display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  figure { margin: 20px 0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 0 8px; margin-right: 6px; }
+  ol.steps > li { margin: 6px 0; }
+  .src { font-size: 13px; color: var(--muted); margin-top: -4px; }
+  footer { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 13.5px; color: var(--muted); }
+  @media (max-width: 640px) { .toc ol { columns: 1; } td.k { width: auto; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>digiteam: run a team of Claude Code sessions</h1>
+  <p class="lede">A tutorial for Claude Code users: what the plugin does, how to install it, how to set up a team, and how to use it every day.</p>
+  <p class="meta">Plugin <code>digiteam</code> from the repository <code>ddu4/digiteam</code>, as of origin/main <code>7afb0de</code>. Every statement here comes from the README, the design and the team's exit reports; a claim-by-claim source list is kept with the team.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#what">What digiteam is</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#create">Create a team</a></li>
+    <li><a href="#daily">Daily use</a></li>
+    <li><a href="#cmux">The cmux view</a></li>
+    <li><a href="#safety">Safety</a></li>
+    <li><a href="#doctor">Troubleshooting with doctor</a></li>
+    <li><a href="#checked">What has been checked</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="what"><span class="n">1</span>What digiteam is</h2>
+<p>digiteam is a Claude Code plugin that runs a <strong>team</strong>: a supervisor plus long-lived <strong>seats</strong>. Each seat is a Claude Code background session that owns a repo or an area, its setup and its knowledge.</p>
+<p>The team coordinates through <code>&lt;root&gt;/.team/</code> (board, knowledge store, protocol) and through Claude Code's own cross-session messaging. cmux shows the team as one sidebar group.</p>
+
+<h3>Four ideas</h3>
+<ul>
+  <li><strong>Every member is a background job.</strong> Each member runs as a Claude Code background job under the Claude Code daemon, the supervisor included. Members outlive the terminal, cmux and each other. You reach one by attaching: a cmux tab, or <code>claude attach</code>.</li>
+  <li><strong>Messages are native.</strong> Members talk with Claude Code's <code>SendMessage</code>. The plugin adds only what Claude Code lacks: waking a stopped seat before a send, a mail log, and the board.</li>
+  <li><strong>cmux is a view.</strong> Only <code>team view</code> and <code>team watch</code> talk to cmux. You run them in a cmux terminal, and they run no model.</li>
+  <li><strong>Members never hold terminal-control credentials.</strong> Every <code>claude</code> call the plugin makes runs with them stripped (<a href="#safety">section 6</a>).</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 960 430" role="img" aria-labelledby="f1t">
+  <title id="f1t">Architecture: you attach through cmux tabs to background jobs under the Claude Code daemon; members message each other and keep state in .team/</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636E"/></marker>
+  </defs>
+  <style>
+    .t { font: 15px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #1F2328; }
+    .s { font: 12.5px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #59636E; }
+    .m { font: 13px ui-monospace, Menlo, monospace; fill: #1F2328; }
+    .h { font: 600 12.5px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #59636E; letter-spacing: .03em; }
+    .ln { stroke: #59636E; stroke-width: 2; fill: none; }
+  </style>
+  <text x="946" y="20" text-anchor="end" class="s">Illustrative: an example team "myteam"</text>
+  <!-- you -->
+  <rect x="16" y="190" width="92" height="50" rx="8" fill="#F6F8FA" stroke="#1F2328" stroke-width="2"/>
+  <text x="62" y="220" text-anchor="middle" class="t">you</text>
+  <!-- cmux group -->
+  <rect x="140" y="40" width="250" height="370" rx="10" fill="none" stroke="#59636E" stroke-width="1.5"/>
+  <text x="154" y="62" class="h">CMUX GROUP (team view)</text>
+  <rect x="155" y="78" width="220" height="104" rx="8" fill="#F6F8FA" stroke="#0969DA" stroke-width="2"/>
+  <text x="265" y="99" text-anchor="middle" class="m">supervisor · myteam</text>
+  <rect x="164" y="110" width="98" height="60" rx="5" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="213" y="136" text-anchor="middle" class="s">supervisor</text>
+  <text x="213" y="152" text-anchor="middle" class="s">pane</text>
+  <rect x="268" y="110" width="98" height="60" rx="5" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="317" y="136" text-anchor="middle" class="s">team watch</text>
+  <text x="317" y="152" text-anchor="middle" class="s">(no model)</text>
+  <rect x="155" y="218" width="220" height="50" rx="8" fill="#F6F8FA" stroke="#1A7F37" stroke-width="2"/>
+  <text x="265" y="248" text-anchor="middle" class="m">api · myteam</text>
+  <rect x="155" y="328" width="220" height="50" rx="8" fill="#F6F8FA" stroke="#8250DF" stroke-width="2"/>
+  <text x="265" y="358" text-anchor="middle" class="m">reviewer · myteam</text>
+  <path class="ln" d="M108,215 C125,215 128,140 152,140" marker-end="url(#ah)"/>
+  <path class="ln" d="M108,215 L152,243" marker-end="url(#ah)"/>
+  <path class="ln" d="M108,215 C125,215 128,353 152,353" marker-end="url(#ah)"/>
+  <!-- daemon -->
+  <rect x="450" y="40" width="312" height="370" rx="10" fill="none" stroke="#59636E" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="464" y="62" class="h">CLAUDE CODE DAEMON</text>
+  <text x="464" y="80" class="s">background jobs</text>
+  <rect x="480" y="105" width="200" height="50" rx="8" fill="#F6F8FA" stroke="#0969DA" stroke-width="2"/>
+  <text x="580" y="135" text-anchor="middle" class="m">myteam:supervisor</text>
+  <rect x="480" y="218" width="200" height="50" rx="8" fill="#F6F8FA" stroke="#1A7F37" stroke-width="2"/>
+  <text x="580" y="248" text-anchor="middle" class="m">myteam:api</text>
+  <rect x="480" y="328" width="200" height="50" rx="8" fill="#F6F8FA" stroke="#8250DF" stroke-width="2"/>
+  <text x="580" y="358" text-anchor="middle" class="m">myteam:reviewer</text>
+  <!-- attach arrows -->
+  <path class="ln" d="M375,130 L476,130" marker-end="url(#ah)"/>
+  <path class="ln" d="M375,243 L476,243" marker-end="url(#ah)"/>
+  <path class="ln" d="M375,353 L476,353" marker-end="url(#ah)"/>
+  <text x="425" y="196" text-anchor="middle" class="s">claude</text>
+  <text x="425" y="212" text-anchor="middle" class="s">attach</text>
+  <!-- SendMessage -->
+  <path class="ln" d="M684,140 C722,150 722,233 684,240" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path class="ln" d="M684,120 C742,130 742,350 684,356" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text x="745" y="290" class="s" text-anchor="middle" transform="rotate(90 745 290)">SendMessage</text>
+  <text x="580" y="186" text-anchor="middle" class="s">a hook wakes a stopped</text>
+  <text x="580" y="202" text-anchor="middle" class="s">member before a send</text>
+  <!-- .team -->
+  <rect x="790" y="150" width="156" height="140" rx="8" fill="#F6F8FA" stroke="#59636E" stroke-width="1.5"/>
+  <text x="868" y="176" text-anchor="middle" class="m">.team/</text>
+  <text x="806" y="202" class="s">board</text>
+  <text x="806" y="222" class="s">knowledge store</text>
+  <text x="806" y="242" class="s">protocol</text>
+  <text x="806" y="262" class="s">run/ (mail log, status)</text>
+  <path class="ln" d="M764,220 L786,220" marker-end="url(#ah)"/>
+</svg>
+<figcaption><span class="tag">Illustrative</span>An example team named <code>myteam</code> with two seats, drawn after the design's architecture (§4). Member names follow the real pattern <code>&lt;team&gt;:&lt;seat&gt;</code>; tab titles follow <code>&lt;seat&gt; · &lt;team&gt;</code>.</figcaption>
+</figure>
+
+<h3>Scope</h3>
+<ul>
+  <li>macOS, with cmux as the terminal.</li>
+  <li>Model access through the official Claude account or AWS Bedrock.</li>
+  <li>No Claude cloud features: no Remote Control, cloud sessions, channels, claude.ai artifacts, or cmux cloud machines. Only provider-neutral, same-machine primitives.</li>
+</ul>
+<p>About the name: a third-party plugin name can't start with <code>claude-</code>, so the plugin is <code>digiteam</code> and its agents are <code>digiteam:&lt;role&gt;</code>. The GitHub repository is <code>ddu4/digiteam</code>; the <code>team</code> CLI keeps its name.</p>
+
+<!-- 2 -->
+<h2 id="install"><span class="n">2</span>Install</h2>
+<h3>You need</h3>
+<ul>
+  <li>Claude Code 2.1.332 or later.</li>
+  <li>Python 3.11 or later. <code>bin/team</code> finds one: <code>TEAM_PYTHON</code>, <code>python3.1x</code> on PATH, or Homebrew's.</li>
+  <li>git.</li>
+  <li>cmux 0.65.2 or later, only for <code>team view</code> and <code>team watch</code> (optional).</li>
+</ul>
+<h3>Install from the marketplace</h3>
+<pre><code>claude plugin marketplace add ddu4/digiteam
+claude plugin install digiteam@digiteam</code></pre>
+<p>Or, inside a session: <code>/plugin marketplace add ddu4/digiteam</code>, then <code>/plugin install digiteam@digiteam</code>. A new session then has <code>/team</code>.</p>
+
+<h3>Check the install</h3>
+<p>Inside a team, <code>.team/bin/team doctor</code> checks the install three ways: Claude Code's own view (<code>claude plugin list</code>), the plugin's files, and where the team's shim finds the plugin. <code>python3 tests/install_probe.py [--ref &lt;branch&gt;]</code> repeats the whole install check in an isolated Claude config, at zero tokens.</p>
+
+<h3>Update</h3>
+<pre><code>claude plugin marketplace update digiteam
+claude plugin update digiteam@digiteam</code></pre>
+<p>Claude Code installs a new copy only when <code>version</code> in <code>.claude-plugin/plugin.json</code> changes, so every release bumps it. Running members keep their copy until they are relaunched; <code>team status</code> shows them as <code>plugin_stale</code>.</p>
+
+<div class="note warn">
+  <strong>Working on the plugin itself</strong>
+  <p>To point one team at a checkout: <code>.team/bin/team.py paths --set claude_team_plugin=/path/to/clone</code>. That team's shim and seats run the clone (seats launch with <code>--plugin-dir</code>), and nothing else on the machine changes.</p>
+  <p><code>claude plugin marketplace add /path/to/clone</code> works too, but the clone's marketplace is also named <code>digiteam</code>, so it <strong>replaces</strong> the GitHub one for every session and every team on the machine. <code>claude plugin marketplace add ddu4/digiteam</code> switches back.</p>
+</div>
+
+<!-- 3 -->
+<h2 id="create"><span class="n">3</span>Create a team: <code>/team create</code></h2>
+<p>Start Claude Code in the folder that will be the team's root, a git repository, and run <code>/team create</code>. In print mode (<code>claude -p</code>) a bare <code>/team</code> isn't expanded; use <code>/digiteam:team</code>.</p>
+
+<h3>What happens</h3>
+<ol class="steps">
+  <li><strong>Preflight.</strong> It checks that the folder is trusted and is a git repository.</li>
+  <li><strong>Seat proposal.</strong> It proposes seats, each with the numbers behind it (below).</li>
+  <li><strong>Draft.</strong> It writes the team's draft and checks it. You edit the proposal before it is applied.</li>
+  <li><strong>Apply.</strong> It writes <code>.team/</code>, including <code>.team/bin/team</code>: a shim that runs the installed plugin's <code>bin/team</code>.</li>
+  <li><strong>Supervisor.</strong> It staffs the supervisor. The supervisor asks you before it staffs the seats.</li>
+</ol>
+<p><code>/team create</code> warns you about two steps that are yours: accept Claude Code's trust prompt for the new repository root, and, if you reach the model through a gateway, set <code>[claude] permission_mode</code> in <code>team.toml</code> (<a href="#doctor">section 7</a>).</p>
+
+<h3>The seat suggestion and its <code>why</code></h3>
+<p><code>/team create</code> proposes seats for any folder. It first builds a <strong>context map</strong>, deterministic and read-only:</p>
+<ul>
+  <li><em>areas</em>: top-level directories (split one level further when one is too big), with file counts and approximate tokens (bytes / 4), code and tests apart;</li>
+  <li><em>docs</em>: design and research documents, their size, and which areas they name;</li>
+  <li><em>coupling</em>: for each pair of areas over the last 300 commits, the commits that changed both divided by the commits that changed either;</li>
+  <li><em>activity</em>: your commits, and the sessions that ran in each area, over 90 days;</li>
+  <li><em>external knowledge</em>: other checkouts and systems the docs are about, with the size of that material;</li>
+  <li><em>plan</em>: the milestones table of a design document, when there is one.</li>
+</ul>
+<p>Then it applies these rules:</p>
+<table class="rules">
+  <thead><tr><th>Rule</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Budget</td><td>A seat's starting context aims to stay under the seat budget: 60k tokens by default, about 30% of a 200k window (<code>--budget N</code>). It is advisory: areas that change together stay one seat and are flagged.</td></tr>
+    <tr><td>Cohesion</td><td>Areas that change together (coupling ≥ 0.3, each with at least 3 commits) stay in one seat. A split follows a boundary you can write down as a contract: a file format, a CLI, a JSON schema.</td></tr>
+    <tr><td>Distinct knowledge</td><td>An external system gets its own read-only seat when the material about it exceeds about 10k tokens, two or more milestones depend on it, and it has a checkout to read.</td></tr>
+    <tr><td>Timing</td><td><code>active</code> when one of the plan's first two milestones names it, or with at least 3 of your commits in 90 days; <code>lazy</code> when only a later milestone names it; <code>dormant</code> with no milestone and no activity.</td></tr>
+    <tr><td>Profile seats</td><td>A dev team gets a reviewer. An ops seat comes only with running services; a presenter only when you ask.</td></tr>
+  </tbody>
+</table>
+<p>Each proposed seat comes with what it <code>owns</code>, its starting knowledge, <code>why</code> lines that cite the map's numbers, and the contracts between seats. Here is part of a real proposal for this plugin's own repository, recorded when it was still named claude-team:</p>
+<pre class="wrap"><code>claude-team    repo      active   owns ./*, .claude-plugin/**, agents/**, bin/**, commands/**, …
+    why: owns ., .claude-plugin, agents, bin, commands, hooks, lib/claude_team, roles, tests: 40.3k tokens of code (+49.0k of tests)
+    why: changes together: lib/claude_team and tests coupling 0.84 (16 of 19 commits)
+    why: claude-code (12.6k of docs, 0 milestone(s)) is read here: its docs name this seat's areas 18 times
+    why: starting context 67.3k is over the 60.0k budget, but its areas change together: one seat that reads selectively (…)
+    why: active: first milestone M0; your commits in 90 days: 20
+reviewer       reviewer  active   owns .team/review/**, .team/seats/reviewer/**
+    why: dev profile: a reviewer for team PRs and design answers
+flag: claude-team: over the 60.0k budget (67.3k)</code></pre>
+<p class="src">Recorded output from the seat-suggestion exit check; lines removed, and … marks a cut. Its maps and test are in the repo: <code>core/tests/fixtures/seatmap/</code> and <code>core/tests/test_seatmap.py</code>.</p>
+<div class="note ok">
+  <strong>Checked</strong>
+  <p>On pion the proposal matched the hand-made team exactly. On this plugin's repository it matched within one seat: only <code>cmux</code> was missing, because its code is two modules inside one directory.</p>
+</div>
+
+<!-- 4 -->
+<h2 id="daily"><span class="n">4</span>Daily use</h2>
+<p>The CLI is <code>.team/bin/team</code> in the team root. <code>/team</code> runs the same steps (<code>create</code>, <code>up</code>, <code>down</code>, <code>status</code>, <code>staff</code>, <code>compact</code>, <code>reseat</code>, <code>doctor</code>), and each step calls the CLI.</p>
+
+<table>
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td class="k"><code>staff &lt;member&gt; --assignment A-&lt;nnn&gt;</code></td><td>Launches one member, a seat or the supervisor, after the daemon check. A live job with that name is left running; a stopped one is respawned.</td></tr>
+    <tr><td class="k"><code>up [member…]</code></td><td>Respawns each stopped or failed member by job id, after the daemon check.</td></tr>
+    <tr><td class="k"><code>up &lt;member&gt; --revive</code></td><td>Brings back a removed member with the same conversation, job id, session id and name.</td></tr>
+    <tr><td class="k"><code>down [member…] [--rm]</code></td><td>Writes a down record, then <code>claude stop</code>; the conversation is kept. <code>--rm</code> also runs <code>claude rm</code>.</td></tr>
+    <tr><td class="k"><code>wake &lt;member&gt;</code></td><td>Respawns a stopped member when allowed and waits until its inbox is registered (≤ 30 s). The send hook runs it for you.</td></tr>
+    <tr><td class="k"><code>status [--json]</code></td><td>Each member's state (busy, idle, waiting for input), down records and open board rows.</td></tr>
+    <tr><td class="k"><code>compact &lt;member&gt;</code></td><td>Shrinks an idle, warm member's transcript in place (below).</td></tr>
+    <tr><td class="k"><code>reseat &lt;seat&gt;</code></td><td>Starts a fresh session from the seat's knowledge (below). Without <code>--yes</code> it only prints the plan.</td></tr>
+    <tr><td class="k"><code>view</code> / <code>watch</code></td><td>The cmux view (<a href="#cmux">section 5</a>). Must run in a cmux terminal.</td></tr>
+    <tr><td class="k"><code>doctor</code></td><td>Checks the setup (<a href="#doctor">section 7</a>).</td></tr>
+  </tbody>
+</table>
+<p>Exit codes, shared by the commands: <code>0</code> ok · <code>1</code> failed · <code>2</code> usage · <code>3</code> refused · <code>4</code> environment · <code>5</code> timeout.</p>
+
+<h3>Names</h3>
+<p>A member's name is its Claude session name and its <code>SendMessage</code> address: <code>&lt;team&gt;:&lt;seat&gt;</code>, and <code>&lt;team&gt;:supervisor</code>. Claude Code's agent list spans every session of your user on the machine, so <strong>a team name must be unique on the machine</strong>.</p>
+
+<h3>Messages and wake-on-send</h3>
+<p>Team mail is <code>SendMessage</code> to a member's name. Three hooks wrap it:</p>
+<ul>
+  <li><strong>Before a send</strong> (<code>PreToolUse</code>): if the target is a member of this team, the hook runs <code>team wake</code> and lets the send through only when that succeeds. Sends to anyone else pass untouched.</li>
+  <li><strong>After a send</strong> (<code>PostToolUse</code>): the send is logged in <code>.team/run/mail.jsonl</code> with its message id.</li>
+  <li><strong>At session start</strong> (<code>SessionStart</code>, members only): the member gets the roster and the open assignments.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 960 240" role="img" aria-labelledby="f2t">
+  <title id="f2t">Wake-on-send: a send to a team member goes through the PreToolUse hook and team wake; it is delivered, or refused with NOT delivered; delivered sends are logged</title>
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636E"/></marker>
+  </defs>
+  <style>
+    .t2 { font: 15px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #1F2328; }
+    .s2 { font: 12.5px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #59636E; }
+    .m2 { font: 13px ui-monospace, Menlo, monospace; fill: #1F2328; }
+    .l2 { stroke: #59636E; stroke-width: 2; fill: none; }
+  </style>
+  <rect x="10" y="80" width="170" height="64" rx="8" fill="#F6F8FA" stroke="#0969DA" stroke-width="2"/>
+  <text x="95" y="107" text-anchor="middle" class="t2">a member sends</text>
+  <text x="95" y="127" text-anchor="middle" class="m2">SendMessage</text>
+  <path class="l2" d="M180,112 L222,112" marker-end="url(#ah2)"/>
+  <rect x="226" y="80" width="180" height="64" rx="8" fill="#F6F8FA" stroke="#59636E" stroke-width="1.5"/>
+  <text x="316" y="107" text-anchor="middle" class="t2">PreToolUse hook</text>
+  <text x="316" y="127" text-anchor="middle" class="s2">a member of this team?</text>
+  <path class="l2" d="M406,112 L448,112" marker-end="url(#ah2)"/>
+  <text x="427" y="102" text-anchor="middle" class="s2">yes</text>
+  <path class="l2" d="M316,144 L316,190" marker-end="url(#ah2)"/>
+  <text x="326" y="172" class="s2">no</text>
+  <text x="316" y="212" text-anchor="middle" class="s2">passes untouched</text>
+  <rect x="452" y="80" width="180" height="64" rx="8" fill="#F6F8FA" stroke="#59636E" stroke-width="1.5"/>
+  <text x="542" y="107" text-anchor="middle" class="m2">team wake</text>
+  <text x="542" y="127" text-anchor="middle" class="s2">respawn if allowed, ≤ 30 s</text>
+  <path class="l2" d="M632,100 C660,100 662,52 692,52" marker-end="url(#ah2)"/>
+  <path class="l2" d="M632,124 C660,124 662,178 692,178" marker-end="url(#ah2)"/>
+  <rect x="696" y="22" width="250" height="60" rx="8" fill="#F6F8FA" stroke="#1A7F37" stroke-width="2"/>
+  <text x="821" y="48" text-anchor="middle" class="t2">delivered</text>
+  <text x="821" y="68" text-anchor="middle" class="s2">then logged in .team/run/mail.jsonl</text>
+  <rect x="696" y="148" width="250" height="60" rx="8" fill="#F6F8FA" stroke="#CF222E" stroke-width="2"/>
+  <text x="821" y="174" text-anchor="middle" class="t2">refused: "NOT delivered"</text>
+  <text x="821" y="194" text-anchor="middle" class="s2">nothing queues; the sender reports it</text>
+</svg>
+<figcaption>The path of one send to a team member (design §7.2).</figcaption>
+</figure>
+
+<p>What the hook does depends on the target's state:</p>
+<table>
+  <thead><tr><th>Target is…</th><th>The hook…</th></tr></thead>
+  <tbody>
+    <tr><td class="k">stopped (the idle reap)</td><td>respawns it, waits until its inbox is registered (≤ 30 s), then lets the send through.</td></tr>
+    <tr><td class="k">failed (a crash)</td><td>respawns it too, but not within 5 minutes of a failed attempt.</td></tr>
+    <tr><td class="k">compacting</td><td>waits (≤ 30 s) and never respawns it.</td></tr>
+    <tr><td class="k">taken down with <code>team down</code></td><td>refuses. It stays down until <code>team up</code> (or <code>team staff</code>).</td></tr>
+    <tr><td class="k">removed (its job is gone)</td><td>refuses. The supervisor runs <code>team reseat</code>.</td></tr>
+  </tbody>
+</table>
+<p>Every refusal says <strong>"NOT delivered"</strong>. Nothing queues for a stopped member, so the sender reports the loss.</p>
+
+<h3>Keeping a seat's context small: compact and reseat</h3>
+<p>A seat keeps one conversation for as long as compaction can keep it useful.</p>
+<ul>
+  <li><strong>Native auto-compaction</strong> runs inside background seats and keeps the job id, session id, name, launch flags and card. <code>[claude] autocompact</code> in <code>team.toml</code> sets its window for new launches.</li>
+  <li><strong><code>team compact &lt;member&gt; [--focus T]</code></strong> runs <code>/compact</code> on an idle member in place, keeping the same ids and flags. It refuses a cold member (stopped, or with its last reply older than the 5-minute prompt cache) unless you pass <code>--cold</code>, and times out with exit 5 (default 600 s). The supervisor runs it without asking.</li>
+  <li><strong><code>team reseat &lt;seat&gt;</code></strong> starts a fresh session from the seat's knowledge, under the same name. Without <code>--yes</code> it prints the plan and changes nothing. The seat first writes its knowledge, the supervisor proposes the reseat, and <strong>you approve it</strong>. During a reseat, sends are refused with "NOT delivered: &lt;seat&gt; is being reseated"; resend afterwards.</li>
+</ul>
+<table>
+  <thead><tr><th>When</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td class="k">Right after a turn, while the seat is warm</td><td><code>compact</code>: it is a cache read only while the prompt cache is warm (about 5 minutes).</td></tr>
+    <tr><td class="k">A large seat is cold</td><td><code>reseat</code></td></tr>
+    <tr><td class="k">After a change to the seat's card, role rules, model or plugin</td><td><code>reseat</code>: these are fixed in the job's launch flags.</td></tr>
+    <tr><td class="k">After 3 compactions since the last reseat</td><td><code>reseat</code>: summaries of summaries lose detail.</td></tr>
+    <tr><td class="k">A member removed with <code>down --rm</code></td><td><code>up &lt;member&gt; --revive</code> resumes its conversation. <code>wake</code> and a plain <code>up</code> never do this.</td></tr>
+  </tbody>
+</table>
+
+<!-- 5 -->
+<h2 id="cmux"><span class="n">5</span>The cmux view</h2>
+<p>Run <code>.team/bin/team view</code> in a cmux terminal, or use the project's cmux command "Team: &lt;name&gt;" (in <code>.cmux/cmux.json</code>). It needs cmux 0.65.2 or later.</p>
+<ul>
+  <li><strong>One group per team.</strong> Its anchor tab, <code>supervisor · &lt;team&gt;</code>, has two panes: the supervisor and <code>team watch</code>. Each staffed seat gets a tab <code>&lt;seat&gt; · &lt;team&gt;</code>.</li>
+  <li><strong>Tabs attach safely.</strong> A tab runs a small wrapper that drops <code>CMUX_*</code> from its environment and runs <code>claude attach</code> with the allow-listed environment. It never attaches a member that is down, removed or compacting; it waits and shows why.</li>
+  <li><strong>Attached seats stay awake.</strong> An attached tab keeps its seat from the idle reap. Closing a tab lets the daemon retire a seat that has been idle for about an hour or more.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 960 330" role="img" aria-labelledby="f3t">
+  <title id="f3t">Illustrative cmux window: a sidebar group with one tab per member and a status pill on each; the anchor tab shows the supervisor and team watch side by side</title>
+  <style>
+    .t3 { font: 14px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #1F2328; }
+    .s3 { font: 12.5px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #59636E; }
+    .m3 { font: 12.5px ui-monospace, Menlo, monospace; fill: #1F2328; }
+    .p3 { font: 600 11.5px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #FFFFFF; }
+  </style>
+  <text x="946" y="18" text-anchor="end" class="s3">Illustrative: not a screenshot</text>
+  <rect x="10" y="28" width="940" height="292" rx="10" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1.5"/>
+  <!-- sidebar -->
+  <rect x="10" y="28" width="300" height="292" rx="10" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1.5"/>
+  <text x="28" y="56" class="s3">myteam</text>
+  <rect x="22" y="68" width="276" height="44" rx="6" fill="#DDF4FF" stroke="#0969DA" stroke-width="1.5"/>
+  <text x="34" y="95" class="m3">supervisor · myteam</text>
+  <rect x="228" y="80" width="60" height="20" rx="10" fill="#59636E"/><text x="258" y="94" text-anchor="middle" class="p3">idle</text>
+  <rect x="22" y="120" width="276" height="44" rx="6" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="34" y="147" class="m3">api · myteam</text>
+  <rect x="216" y="132" width="72" height="20" rx="10" fill="#1A7F37"/><text x="252" y="146" text-anchor="middle" class="p3">working</text>
+  <rect x="22" y="172" width="276" height="44" rx="6" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="34" y="199" class="m3">reviewer · myteam</text>
+  <rect x="190" y="184" width="98" height="20" rx="10" fill="#9A6700"/><text x="239" y="198" text-anchor="middle" class="p3">needs input</text>
+  <rect x="22" y="224" width="276" height="44" rx="6" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="34" y="251" class="m3">docs · myteam</text>
+  <rect x="226" y="236" width="62" height="20" rx="10" fill="#CF222E"/><text x="257" y="250" text-anchor="middle" class="p3">down</text>
+  <text x="28" y="298" class="s3">pills are set by team watch</text>
+  <!-- anchor panes -->
+  <rect x="326" y="44" width="300" height="262" rx="6" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="340" y="68" class="t3">supervisor</text>
+  <text x="340" y="90" class="s3">the supervisor's session, attached:</text>
+  <text x="340" y="108" class="s3">you can type to it here</text>
+  <rect x="636" y="44" width="300" height="262" rx="6" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="650" y="68" class="t3">team watch</text>
+  <text x="650" y="90" class="s3">reads team status --json every 2 s,</text>
+  <text x="650" y="108" class="s3">sets pills, sends notifications,</text>
+  <text x="650" y="126" class="s3">opens tabs for new members</text>
+</svg>
+<figcaption><span class="tag">Illustrative</span>A drawing of the layout the design describes, with example names and pills; the pill colours are this page's choice. <code>docs</code> is an example of a member taken down.</figcaption>
+</figure>
+
+<h3><code>team watch</code></h3>
+<ul>
+  <li>Every 2 seconds it runs <code>team status --json</code> with the allow-listed environment. It never runs <code>claude</code> itself.</li>
+  <li>On a change it sets each tab's <code>seat</code> pill: working, needs input, idle, starting, asleep, down, failed, not running, unknown, or compacting. A <code>seat_note</code> pill shows any other problem codes.</li>
+  <li>It notifies you with a banner when a member starts needing input, and quietly when a working member goes idle.</li>
+  <li>It opens a tab for a newly staffed member and writes <code>.team/run/status.json</code>. After 3 failed rounds every pill shows <code>unknown</code>.</li>
+</ul>
+<h3>After a cmux restart</h3>
+<p>cmux restores the tabs as fresh shells and doesn't re-run their commands. Run <code>team view</code> (or the "Team: &lt;name&gt;" command) again: it restarts dead tabs in place. <code>team view close</code> closes the team's tabs; the members keep running.</p>
+
+<!-- 6 -->
+<h2 id="safety"><span class="n">6</span>Safety</h2>
+
+<h3>The environment allow-list</h3>
+<p>The Claude Code daemon hands the environment of whoever started it to every seat of every team, tokens included. So no <code>claude</code> call the plugin makes passes its own environment through. Each one starts from an <strong>allow-list</strong>:</p>
+<ul>
+  <li>system and locale names, and <code>CLAUDE_CONFIG_DIR</code>;</li>
+  <li>the non-secret names that select Claude's provider and models (<code>CLAUDE_CODE_USE_BEDROCK</code>, <code>AWS_PROFILE</code>, <code>AWS_REGION</code>, <code>ANTHROPIC_*MODEL</code>, …);</li>
+  <li>the names you list in <code>team.toml</code> under <code>[claude] env_pass</code> (recommended: <code>SSH_AUTH_SOCK</code>).</li>
+</ul>
+<p><strong>Never passed</strong>, even when listed: terminal-control names (<code>CMUX_*</code>, iTerm2's cookie and key, kitty, WezTerm and Alacritty sockets, <code>NVIM*</code>, <code>VSCODE_IPC_HOOK_CLI</code>, zellij's), <code>CLAUDE_TEAM_*</code> and <code>TEAM_PY_REEXEC</code>. <code>GH_TOKEN</code> isn't passed either: <code>gh</code> uses its keyring (<code>gh auth login</code>).</p>
+
+<h3>The daemon check</h3>
+<p>Before <code>staff</code>, <code>up</code>, <code>wake</code> and <code>reseat</code> (each can start or respawn a job), the plugin lists the <em>names</em> in the daemon's environment.</p>
+<ul>
+  <li>A terminal-control name: it <strong>refuses</strong> and tells you to run <code>team down</code>, <code>claude daemon stop --any</code>, then <code>team up</code>. The usual cause is a daemon started inside cmux by a <code>claude agents</code> you ran there.</li>
+  <li>Secret-shaped names (<code>*TOKEN*</code>, <code>*KEY*</code>, <code>*SECRET*</code>, <code>*PASSWORD*</code>, …) and unexpected names: it warns.</li>
+  <li><code>doctor</code> lists the dropped and passed names, never their values.</li>
+</ul>
+
+<h3>The cmux credential rule</h3>
+<p>Members never hold terminal-control credentials. <code>team view</code> and <code>team watch</code> are the only plugin processes that talk to cmux; you run them in a cmux terminal, they run no model, and they never start <code>claude</code> with cmux credentials. Tab wrappers drop <code>CMUX_*</code> and never call cmux.</p>
+
+<h3>No Claude cloud features</h3>
+<ul>
+  <li>The team uses only same-machine features: no Remote Control, cloud sessions, channels, claude.ai artifacts or cmux cloud machines.</li>
+  <li>Seats launch with claude.ai connectors disabled (<code>disableClaudeAiConnectors</code>, and a deny of <code>mcp__claude_ai_*</code>). Members still inherit your own user-level MCP servers.</li>
+  <li>Behind a gateway, the API key goes through Claude's <code>apiKeyHelper</code> setting, which holds a helper path, never the key.</li>
+</ul>
+
+<div class="note ok">
+  <strong>Checked</strong>
+  <p>In the M1 live check, a daemon holding <code>CMUX_SOCKET_PATH</code>, <code>CMUX_WORKSPACE_ID</code> and a test token was refused: <code>staff</code>, <code>wake</code> and <code>up</code> exited 3, the send hook said "NOT delivered", <code>doctor</code> failed, and no value of those variables appeared in any output.</p>
+</div>
+
+<!-- 7 -->
+<h2 id="doctor"><span class="n">7</span>Troubleshooting with <code>doctor</code></h2>
+<p><code>.team/bin/team doctor</code> checks versions, the daemon's environment, the provider, the permission mode, trust, claude.ai connectors, <code>cleanupPeriodDays</code>, the install (Claude's plugin list, the plugin's files, where the shim finds the plugin), member names and orphans. It exits 1 when a check fails.</p>
+
+<table>
+  <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td class="k">trust fails; <code>staff</code> or <code>up</code> exits 4</td><td>Claude Code runs a session only under an accepted trust prompt, at the root or above it, but no higher than its git repo root. Run <code>claude</code> in the team root once and accept the trust prompt. <code>doctor</code> prints one line naming the fix.</td></tr>
+    <tr><td class="k"><code>fail daemon: … holds terminal-control names</code>; exit 3</td><td>The daemon holds terminal-control names. Run <code>team down</code>, <code>claude daemon stop --any</code>, then <code>team up</code>.</td></tr>
+    <tr><td class="k">permission mode fails; <code>staff</code> or <code>up</code> exits 4 behind a gateway</td><td>Background sessions default to <code>auto</code> mode, whose safety check runs on Anthropic's servers; behind a gateway it denies every checked action, <code>SendMessage</code> included. Set <code>[claude] permission_mode</code> in <code>team.toml</code> to a mode other than <code>auto</code>. The launch pre-allows the team's own tools, so <code>dontAsk</code> works; the live tests run that way.</td></tr>
+    <tr><td class="k">claude.ai connectors</td><td><code>doctor</code> names members launched before connectors were disabled. <code>team reseat</code> fixes them.</td></tr>
+    <tr><td class="k"><code>duplicate_name</code> or <code>ids_mismatch</code></td><td>The team name must be unique on the machine.</td></tr>
+    <tr><td class="k"><code>plugin_stale</code> in <code>team status</code></td><td>A member still runs an older copy of the plugin; it keeps it until relaunched.</td></tr>
+    <tr><td class="k">an update does nothing</td><td>Claude Code installs a new copy only when <code>version</code> in <code>plugin.json</code> changes.</td></tr>
+    <tr><td class="k">"NOT delivered"</td><td>The target is down, removed or being reseated (<a href="#daily">section 4</a>). Nothing was queued: bring it back, or resend after the reseat.</td></tr>
+  </tbody>
+</table>
+
+<!-- 8 -->
+<h2 id="checked"><span class="n">8</span>What has been checked</h2>
+<p>Each milestone has an exit check; <code>docs/design.md</code> §10 (Milestones) lists them with their criteria. The team ran these and recorded the results:</p>
+<table>
+  <thead><tr><th>Milestone</th><th>Exit check</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>M1 seat runtime</td><td>Supervisor and 2 Haiku seats: envelope → report round trip; a stopped seat woken by a send; a tainted daemon refused.</td><td>PASS. The round trip finished 11 s after the supervisor launched.</td></tr>
+    <tr><td>M2 cmux view</td><td>The human's run in cmux: the group appears, pills track state, a needs-input notification, cmux restart → <code>view</code> reconciles, no seat holds <code>CMUX_*</code>.</td><td>PASS, 16 of 16 checks.</td></tr>
+    <tr><td>M3 <code>/team create</code></td><td>Scratch folder → create → staff 2 seats → assignment round trip → review loop (2 rounds).</td><td>PASS</td></tr>
+    <tr><td>M3s seat suggestion</td><td>On this repo and on pion, the proposal matches the hand-made teams within one seat.</td><td>PASS. <code>core/tests/test_seatmap.py</code> repeats it.</td></tr>
+    <tr><td>M4 packaging</td><td>Install from the marketplace on a clean <code>~/.claude</code>.</td><td>PASS: installed from GitHub into an isolated config; <code>doctor</code> all ok; two members staffed, loading the installed plugin's agents and hooks. <code>tests/install_probe.py</code> repeats it.</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  Sources: <code>README.md</code> and <code>docs/design.md</code> at 7afb0de; the exit criteria are in <code>docs/design.md</code> §10. The exit-check results come from the team's runs, and a claim-by-claim source list is kept with the team. Diagrams marked Illustrative use example names.
+</footer>
+
+</main>
+</body>
+</html>

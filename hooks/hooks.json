@@ -1,0 +1,14 @@
+{
+  "description": "digiteam: wake a stopped team member before a SendMessage (or deny it with \"NOT delivered\"), log team mail, and give members their roster at session start.",
+  "hooks": {
+    "PreToolUse": [
+      {"matcher": "SendMessage", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook pre-send", "timeout": 90}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "SendMessage", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook post-send", "timeout": 20}]}
+    ],
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook session-start", "timeout": 30}]}
+    ]
+  }
+}

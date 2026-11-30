@@ -1,0 +1,114 @@
+{
+ "fixture": "adopted",
+ "pi": "1.6.0",
+ "generator": "test/pi/fixtures.gen.ts",
+ "provenance": {
+  "pi": [
+   "piSessionStats",
+   "piContext",
+   "context.piWithTrailingEstimate"
+  ],
+  "derived": [
+   "sessionId",
+   "header",
+   "name",
+   "teamIds",
+   "entryTypes",
+   "humanInput",
+   "context.usageOnly",
+   "transcript"
+  ]
+ },
+ "sessionId": "69b2513d-3f59-4ab8-9dca-530ae29d86c4",
+ "header": {
+  "cwd": "/tmp/team-fixture/root",
+  "parentSession": "/tmp/team-fixture/foreign/2026-11-22T01-51-02-287Z_01a200f3-1c8f-73f4-8808-0957fb69db9f.jsonl"
+ },
+ "name": "fx: ops",
+ "teamIds": [
+  "m-01M80F67X195ZYCXFC9R66XKAS",
+  "m-01M80F68KRK3VQ3NT43J6Z6REK"
+ ],
+ "entryTypes": {
+  "model_change": 1,
+  "thinking_level_change": 1,
+  "message": 5,
+  "session_info": 1,
+  "custom_message": 2
+ },
+ "humanInput": {
+  "userMessages": 1,
+  "askHumanCalls": 0,
+  "total": 1
+ },
+ "piSessionStats": {
+  "sessionFile": "/tmp/team-fixture/scratch/rpc-2026-11-22T01-51-02-546Z_69b2513d-3f59-4ab8-9dca-530ae29d86c4.jsonl",
+  "sessionId": "69b2513d-3f59-4ab8-9dca-530ae29d86c4",
+  "userMessages": 1,
+  "assistantMessages": 2,
+  "toolCalls": 0,
+  "toolResults": 0,
+  "totalMessages": 5,
+  "tokens": {
+   "input": 0,
+   "output": 29,
+   "cacheRead": 0,
+   "cacheWrite": 3132,
+   "total": 3161
+  },
+  "cost": 0,
+  "contextUsage": {
+   "tokens": 1788,
+   "contextWindow": 128000,
+   "percent": 1.396875
+  }
+ },
+ "context": {
+  "usageOnly": 1788,
+  "piWithTrailingEstimate": 1788
+ },
+ "transcript": [
+  [
+   "user",
+   "an existing thread worth keeping"
+  ],
+  [
+   "assistant",
+   "ack: an existing thread worth keeping"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F67X195ZYCXFC9R66XKAS from supervisor → ops · envelope]\nlong task\n#sleep 4000"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F68KRK3VQ3NT43J6Z6REK from team → ops · notice]\nteam restarted before this session answered team message m-01M80F67X195ZYCXFC9R66XKAS (above). Continue with it."
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F68KRK3VQ3NT43J6Z6REK from team → ops · notice]"
+  ]
+ ],
+ "piContext": [
+  [
+   "user",
+   "an existing thread worth keeping"
+  ],
+  [
+   "assistant",
+   "ack: an existing thread worth keeping"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F67X195ZYCXFC9R66XKAS from supervisor → ops · envelope]\nlong task\n#sleep 4000"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F68KRK3VQ3NT43J6Z6REK from team → ops · notice]\nteam restarted before this session answered team message m-01M80F67X195ZYCXFC9R66XKAS (above). Continue with it."
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F68KRK3VQ3NT43J6Z6REK from team → ops · notice]"
+  ]
+ ]
+}

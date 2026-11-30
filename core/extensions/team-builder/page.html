@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team builder</title>
+<style>
+:root {
+  --bg: #fbfbfa; --panel: #ffffff; --ink: #1d2125; --muted: #66707a; --line: #e3e5e8; --soft: #f2f4f6;
+  --accent: #2f6fde; --accent-ink: #ffffff; --ok: #1f8a4c; --warn: #a86400; --err: #c4352b; --chip: #eef3fd;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16181b; --panel: #1e2125; --ink: #e6e8ea; --muted: #9aa3ad; --line: #30353b; --soft: #262a2f;
+    --accent: #6c9cff; --accent-ink: #0d1117; --ok: #4cc283; --warn: #e0a24a; --err: #ff7b72; --chip: #24324a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+main { padding: 16px; max-width: 760px; }
+h1 { font-size: 15px; margin: 0 0 14px; font-weight: 600; }
+label.f { display: block; font-weight: 600; margin: 14px 0 4px; }
+label.f span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+input[type=text] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > input { flex: 1; }
+button.b { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; white-space: nowrap; }
+button.b:hover { border-color: var(--accent); }
+button.p { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 7px 16px; }
+button.b:disabled { opacity: .45; cursor: default; }
+button.x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 4px; }
+.note { color: var(--muted); margin-top: 5px; }
+.folder-line { margin: 2px 0 0; font-family: var(--mono); font-size: 12px; }
+.folder-line .note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; }
+button.link { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; padding: 0 2px; }
+.note.err { color: var(--err); } .note.warn { color: var(--warn); } .note.ok { color: var(--ok); }
+.member { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; background: var(--panel); }
+.member .row input { font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--chip); border-radius: 12px; padding: 2px 4px 2px 9px; max-width: 100%; }
+.chip .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+.chip.repo { background: var(--soft); font-family: var(--mono); font-size: 12px; }
+select.add { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; max-width: 260px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.opt span { color: var(--muted); }
+.badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; background: var(--soft); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+.badge.cap { background: var(--chip); color: var(--accent); }
+.badge.ok { color: var(--ok); }
+.prop { border: 1px dashed var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; }
+.pseat { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pseat:last-of-type { border-bottom: 0; }
+ul.why { margin: 4px 0 2px 0; padding-left: 18px; color: var(--muted); }
+details.why summary { color: var(--muted); cursor: pointer; margin-top: 5px; }
+.msg { padding: 8px 10px; border-radius: 6px; margin: 10px 0; }
+.msg.err { background: color-mix(in srgb, var(--err) 12%, transparent); color: var(--err); }
+.msg.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+.actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
+.modal.on { display: flex; align-items: flex-start; justify-content: center; padding-top: 36px; }
+.modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; width: min(820px, 94vw); max-height: 82vh; display: flex; flex-direction: column; }
+.modal .top { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.modal .list { overflow: auto; padding: 4px 6px; flex: 1; }
+.modal .bot { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+.srow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 80px; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; align-items: start; }
+.srow:hover { background: var(--soft); }
+.srow.on { background: var(--chip); }
+.srow .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow .cwd { color: var(--muted); font: 11px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -2px; }
+@keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Team builder</h1>
+
+  <div id="folder-line" class="folder-line" hidden><span class="note" style="margin:0">Folder</span> <b id="folder-show"></b> <span class="note" id="folder-src" style="margin:0"></span> <button class="link" id="folder-change">Change</button></div>
+  <div id="folder-edit">
+    <label class="f">Folder <span>the team lives in &lt;folder&gt;/.team</span></label>
+    <div class="row"><input type="text" id="folder" placeholder="/Users/you/projects/context"><button class="b" id="check">Check</button></div>
+  </div>
+  <div class="note" id="folder-note"></div>
+
+  <label class="f">Team name</label>
+  <input type="text" id="name" placeholder="payments">
+  <div class="note err" id="name-note"></div>
+
+  <div id="proposal-block" hidden>
+    <label class="f">Proposed seats <span>from a map of this folder: its areas, which change together, its docs and plan</span></label>
+    <div id="proposal"></div>
+  </div>
+
+  <label class="f">Members <span id="members-hint">one per repo or area; link the threads that hold its history</span></label>
+  <div id="members"></div>
+  <button class="b" id="add">+ Add member</button>
+
+  <label class="f">Optional</label>
+  <label class="opt"><input type="checkbox" id="reviewer"> <b>Reviewer</b> <span>reviews the team's PRs and design answers</span></label>
+  <label class="opt"><input type="checkbox" id="ops"> <b>Ops</b> <span>triages incidents in a shared terminal, read-only by default</span></label>
+  <label class="opt"><input type="checkbox" id="presenter"> <b>Presenter</b> <span>turns write-ups into HTML pages, slides, diagrams and narrated videos; starts with the team, and its onboarding lists the tools to install</span></label>
+
+  <div id="result"></div>
+  <div class="actions"><button class="b p" id="create">Create team</button><span class="note" id="status"></span></div>
+</main>
+
+<div class="modal" id="picker"><div class="box">
+  <div class="top">
+    <div><b id="pk-title">Link threads</b> <span class="note" id="pk-count"></span></div>
+    <input type="text" id="pk-q" placeholder="Search threads by name, folder, repository or id" style="margin-top:8px">
+  </div>
+  <div class="list" id="pk-list"></div>
+  <div class="bot"><span class="note" id="pk-note">Linked threads are harvested into the member's knowledge. Nothing is sent to them.</span><span style="flex:1"></span><button class="b p" id="pk-done">Done</button></div>
+</div></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+// DOM builder: strings become text nodes, never parsed as markup
+const PROPS = new Set(["value", "checked", "selected", "disabled"]);
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (/^on[a-z]+$/.test(k) && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else if (PROPS.has(k)) el[k] = v;
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  el.append(...children.flat(Infinity).filter((c) => c != null && c !== false));
+  return el;
+}
+const spinner = () => h("span", { class: "spin" });
+const NAME_RE = /^[a-z][a-z0-9-]{1,40}$/;
+const TOKEN = new URLSearchParams(location.search).get("t") || "";
+const S = { folder: "", folderSource: "", editFolder: false, name: "", members: [], reviewer: false, ops: false, presenter: false, pre: null, sessions: null, sugg: {}, pick: -1, created: null, prop: null, propBusy: false };
+
+async function api(path, body) {
+  const headers = { "X-Team-Token": TOKEN };
+  const opts = body === undefined ? { headers } : { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+const home = (p) => String(p || "").replace(/^\/Users\/[^/]+/, "~");
+function ago(iso) {
+  if (!iso) return "";
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  if (s < 86400 * 60) return `${Math.round(s / 86400)}d ago`;
+  return iso.slice(0, 10);
+}
+const sess = (id) => (S.sessions || []).find((s) => s.id === id);
+// sub repos: the git checkouts directly under a repo-mode folder (preflight `subrepos`)
+const subrepos = () => (S.pre && S.pre.repo_mode ? (S.pre.subrepos || []).filter((m) => m.checkout && m.is_git) : []);
+const repoOwner = (repo) => S.members.find((m) => (m.repos || []).includes(repo));
+const seatOf = (m) => ({ name: m.name, repos: (m.repos || []).length ? m.repos : [m.name], repo_paths: m.repo_paths || {} });
+
+// ---------- draft: the rest of the team is filled with defaults ----------
+function draft() {
+  const p = S.pre || {}, git = p.git || {};
+  const seat = S.members.filter((m) => m.name).map((m) => {
+    const out = { name: m.name, role: "repo", repos: (m.repos || []).length ? m.repos : [m.name], sources: m.sources };
+    if (Object.keys(m.repo_paths || {}).length) out.repo_paths = m.repo_paths;
+    // a proposed seat's areas; its own team files (.team/…) follow its current name, so draft-write adds them
+    const owns = (m.owns || []).filter((o) => !String(o).startsWith(".team/"));
+    if (owns.length) out.owns = owns;
+    if ((m.entities || []).length) out.entities = m.entities;
+    if (m.staffing) out.staffing = m.staffing;
+    return out;
+  });
+  // a ticked optional seat is staffed with the members at onboarding
+  if (S.reviewer) seat.push({ name: "reviewer", role: "reviewer", staffing: "active" });
+  if (S.ops) seat.push({ name: "ops", role: "ops", staffing: "active" });
+  // a ticked presenter starts with the team; its onboarding lists the tools the human may need to install
+  if (S.presenter) seat.push({ name: "presenter", role: "presenter", staffing: "active" });
+  return { team: { name: S.name, folder: S.folder, profile: "dev", sharing: git.is_repo ? "personal" : "local", git_init: p.exists === true && !git.is_repo }, seat };
+}
+let saveT = null;
+function changed() {
+  S.created = null;
+  clearTimeout(saveT);
+  saveT = setTimeout(() => api("/api/draft", { draft: draft(), rev: S.draftRev })
+    .catch((e) => { if (e.message !== "stale draft") console.error("team-builder: draft autosave failed", e); }), 400);
+}
+function fromDraft(d) {
+  if (!d) return;
+  const t = d.team || {};
+  S.folder = t.folder || S.folder;
+  S.name = t.name || S.name;
+  const seats = d.seat || [];
+  S.reviewer = seats.some((s) => s.role === "reviewer");
+  S.ops = seats.some((s) => s.role === "ops");
+  S.presenter = seats.some((s) => s.role === "presenter");
+  S.members = seats.filter((s) => !["reviewer", "ops", "presenter"].includes(s.role)).map((s) => {
+    const paths = s.repo_paths || {};
+    const repos = s.repos || [];
+    // `repos: [name]` with no path is the default draft() writes for a member with no sub repo
+    const own = repos.length === 1 && repos[0] === s.name && !paths[s.name] ? [] : repos;
+    return { name: s.name || "", sources: s.sources || [], repos: own,
+      repo_paths: Object.fromEntries(own.filter((r) => paths[r]).map((r) => [r, paths[r]])),
+      owns: s.owns || [], entities: s.entities || [], staffing: s.staffing || "" };
+  });
+}
+
+// ---------- render ----------
+function render() {
+  $("#folder").value = S.folder;
+  const p = S.pre;
+  const usable = !!(p && p.exists && !(p.team_dir || {}).toml && !(p.python && !p.python.ok));
+  const fixed = !S.editFolder && !S.preBusy && S.folder && usable;
+  $("#folder-line").hidden = !fixed;
+  $("#folder-edit").hidden = !!fixed;
+  $("#folder-show").textContent = home(S.folder);
+  $("#folder-src").textContent = S.folderSource === "chat" ? "(this chat's folder)" : "";
+  $("#name").value = S.name;
+  $("#reviewer").checked = S.reviewer;
+  $("#ops").checked = S.ops;
+  $("#presenter").checked = S.presenter;
+  folderNote();
+  $("#name-note").textContent = S.name && !NAME_RE.test(S.name) ? "Use lowercase letters, digits and hyphens." : "";
+  $("#members-hint").textContent = subrepos().length
+    ? `one per repo or area; add its sub repos (${subrepos().length} checked out here) and link the threads that hold its history`
+    : "one per repo or area; link the threads that hold its history";
+  const box = proposalBox();
+  $("#proposal-block").hidden = !box.length;
+  $("#proposal").replaceChildren(...box);
+  $("#members").replaceChildren(...(S.members.length ? S.members.map(memberRow) : [h("div", { class: "note" }, "No members yet.")]));
+  const ok = canCreate();
+  $("#create").disabled = !ok.ok;
+  $("#status").textContent = ok.ok ? "" : ok.why;
+  $("#result").replaceChildren(...(S.created ? [S.created.ok
+    ? h("div", { class: "msg ok" }, "Saved. ", S.created.sent ? "The agent will show you what it creates and ask before applying." : `Tell the agent: “${S.created.prompt ?? ""}”`)
+    : h("div", { class: "msg err" }, (S.created.errors || []).map((e, n) => [n ? h("br") : null, String(e ?? "")]))] : []));
+}
+function memberRow(m, i) {
+  const chips = (m.sources || []).map((id) => {
+    const x = sess(id);
+    return h("span", { class: "chip", title: id + (x ? " · " + home(x.cwd) : "") },
+      h("span", { class: "t" }, x ? x.name || "(untitled)" : id.slice(0, 8)),
+      x && x.capsule ? h("span", { class: "badge cap" }, "capsule") : null,
+      h("button", { class: "x", title: "Unlink", onclick: () => { unlink(i, id); render(); } }, "✕"));
+  });
+  const bad = m.name && !NAME_RE.test(m.name) ? h("div", { class: "note err" }, "Lowercase letters, digits and hyphens.")
+    : S.members.filter((x) => x.name && x.name === m.name).length > 1 ? h("div", { class: "note err" }, "Duplicate name.") : null;
+  const subs = subrepos();
+  let repoLine = null;
+  if (subs.length) {
+    const free = subs.filter((r) => !repoOwner(r.name))
+      .sort((a, b) => (b.my_commits_30d || 0) - (a.my_commits_30d || 0) || a.name.localeCompare(b.name));
+    const repoChips = (m.repos || []).map((r) => h("span", { class: "chip repo", title: home((m.repo_paths || {})[r]) },
+      h("span", { class: "t" }, r),
+      h("button", { class: "x", title: "Remove sub repo", onclick: () => { dropRepo(i, r); render(); } }, "✕")));
+    const pick = free.length ? h("select", { class: "add", onchange: (e) => { if (e.target.value) { addRepo(i, e.target.value); render(); } } },
+      h("option", { value: "" }, "+ Add sub repo…"),
+      free.map((r) => h("option", { value: r.name }, r.name + (r.my_commits_30d ? ` · ${r.my_commits_30d} commits in 30d` : "")))) : null;
+    repoLine = h("div", { class: "chips" }, repoChips, pick,
+      !repoChips.length && !pick ? h("span", { class: "note", style: "margin:0" }, "every sub repo is taken") : null);
+  }
+  const ps = proposed(m.name);
+  return h("div", { class: "member" },
+    h("div", { class: "row" },
+      h("input", { type: "text", value: m.name, placeholder: "member name, e.g. payments-api",
+        oninput: (e) => { S.members[i].name = e.target.value.trim(); changed(); },
+        onchange: () => { delete S.sugg[i]; render(); } }),
+      h("button", { class: "b", onclick: () => openPicker(i) }, "Link threads…"),
+      h("button", { class: "x", title: "Remove member", onclick: () => { S.members.splice(i, 1); S.sugg = {}; changed(); render(); } }, "✕")),
+    bad,
+    repoLine,
+    h("div", { class: "chips" }, chips.length ? chips : h("span", { class: "note", style: "margin:0" }, "no linked threads")),
+    ps ? h("details", { class: "why" }, h("summary", {}, "why: " + ps.why[0]),
+      h("ul", { class: "why" }, ps.why.slice(1).map((w) => h("li", {}, w)))) : null);
+}
+
+// ---------- seat proposal (create propose: seats by area, design §8.1) ----------
+const proposedSeats = () => ((S.prop && S.prop.version === 1 && S.prop.mode === "areas" && S.prop.seats) || [])
+  .filter((s) => s.role === "repo");
+const proposed = (name) => (name ? proposedSeats().find((s) => s.name === name) : null);
+const kTok = (n) => `${((n || 0) / 1000).toFixed(1)}k`;
+function proposalBox() {
+  const p = S.pre;
+  if (!p || !p.exists || p.repo_mode || (p.team_dir || {}).toml) return [];
+  if (S.propBusy) return [h("div", { class: "note" }, spinner(), " mapping the folder…")];
+  const seats = proposedSeats();
+  if (!S.prop) return [];
+  if (S.prop.version !== 1) return [h("div", { class: "note" }, "This plugin's seat proposal has a newer format than the canvas reads: ask the agent for it instead.")];
+  if (!seats.length) return [h("div", { class: "note" }, "No code areas to propose seats from: name the members yourself.")];
+  const P = S.prop;
+  return [h("div", { class: "prop" },
+    seats.map((s) => h("div", { class: "pseat" },
+      h("div", {}, h("b", {}, s.name), h("span", { class: "badge" }, s.staffing),
+        s.external ? h("span", { class: "badge" }, "read-only") : null, " ",
+        h("span", { class: "note", style: "margin:0" }, s.external
+          ? `checkout ${home(Object.values(s.repo_paths || {})[0])}` : `owns ${s.areas.join(", ")}`)),
+      h("ul", { class: "why" }, s.why.map((w) => h("li", {}, w))),
+      s.knowledge.length ? h("div", { class: "note", style: "margin:0" }, "reads first: ", s.knowledge.map((k) =>
+        `${k.path}${(k.sections || []).length ? " §" + k.sections.join("; §") : ""} (${kTok(k.tokens)})`).join(", ")) : null)),
+    (P.contracts || []).map((c) => h("div", { class: "note" }, `contract ${c.seats.join(" / ")}: ${c.shared_commits} shared commit(s)` +
+      ((c.hints || []).length ? `; write down ${c.hints.join(", ")}` : ""))),
+    (P.flags || []).map((f) => h("div", { class: "note warn" }, f)),
+    h("div", { class: "row", style: "margin-top:8px" },
+      h("button", { class: "b", onclick: useProposal }, "Use these seats"),
+      h("span", { class: "note", style: "margin:0" }, "replaces the members below; edit them before Create team")))];
+}
+function useProposal() {
+  const keep = new Map(S.members.map((m) => [m.name, m.sources || []]));
+  S.members = proposedSeats().map((s) => ({ name: s.name, sources: keep.get(s.name) || [], repos: s.repos || [],
+    repo_paths: s.repo_paths || {}, owns: s.owns || [], entities: s.entities || [], staffing: s.staffing || "" }));
+  S.reviewer = S.prop.seats.some((s) => s.role === "reviewer");
+  S.ops = S.prop.seats.some((s) => s.role === "ops");
+  S.sugg = {};
+  changed();
+  render();
+}
+async function loadProposal() {
+  const p = S.pre, folder = S.folder;
+  S.prop = null;
+  if (!p || !p.exists || p.repo_mode || (p.team_dir || {}).toml) return;
+  S.propBusy = true;
+  render();
+  try {
+    const r = await api(`/api/propose?folder=${encodeURIComponent(folder)}`);
+    if (S.folder === folder) S.prop = r;
+  } catch (e) {
+    console.error("team-builder: propose failed:", e);
+  }
+  S.propBusy = false;
+  if (!$("#picker").classList.contains("on")) render();
+}
+function folderNote() {
+  const el = $("#folder-note"), p = S.pre;
+  el.className = "note";
+  if (S.preBusy) return el.replaceChildren(spinner(), " checking…");
+  if (!p) return (el.textContent = S.folder ? "" : "An absolute path.");
+  if (!p.exists) { el.className = "note err"; return (el.textContent = "This folder does not exist."); }
+  if ((p.team_dir || {}).toml) { el.className = "note err"; return (el.textContent = "A team already exists here. Ask the agent for its status instead."); }
+  if (p.python && !p.python.ok) { el.className = "note err"; return (el.textContent = `Python ${p.python.version}: the team toolkit needs 3.11+.`); }
+  const g = p.git || {};
+  el.textContent = g.is_repo
+    ? `Git repo${g.owner ? ` ${g.owner}/${g.repo}` : ""}. .team/ stays out of the shared history (personal to you).`
+    : "Not under git yet. The agent will ask before running git init (only .team/ gets tracked).";
+}
+function canCreate() {
+  const p = S.pre;
+  if (!p || !p.exists || (p.team_dir || {}).toml || (p.python && !p.python.ok)) return { ok: false, why: "Check a folder first." };
+  if (!NAME_RE.test(S.name)) return { ok: false, why: "Name the team." };
+  const names = S.members.map((m) => m.name).filter(Boolean);
+  if (!names.length) return { ok: false, why: "Add at least one member." };
+  if (names.some((n) => !NAME_RE.test(n)) || new Set(names).size !== names.length) return { ok: false, why: "Fix the member names." };
+  return { ok: true };
+}
+
+// ---------- sub repos ----------
+function addRepo(i, repo) {
+  const r = subrepos().find((x) => x.name === repo);
+  if (!r || repoOwner(repo)) return;
+  const m = S.members[i];
+  m.repos = [...(m.repos || []), repo];
+  m.repo_paths = { ...(m.repo_paths || {}), [repo]: r.checkout };
+  if (!m.name) m.name = repo; // an unnamed member takes its first sub repo's name
+  delete S.sugg[i];
+  changed();
+}
+function dropRepo(i, repo) {
+  const m = S.members[i];
+  m.repos = (m.repos || []).filter((x) => x !== repo);
+  const p = { ...(m.repo_paths || {}) };
+  delete p[repo];
+  m.repo_paths = p;
+  delete S.sugg[i];
+  changed();
+}
+
+// ---------- threads ----------
+function unlink(i, id) {
+  const m = S.members[i];
+  m.sources = (m.sources || []).filter((x) => x !== id);
+  changed();
+}
+function link(i, id) {
+  S.members.forEach((m, j) => { if (j !== i) m.sources = (m.sources || []).filter((x) => x !== id); }); // one thread, one member
+  const m = S.members[i];
+  if (!(m.sources || []).includes(id)) m.sources = [...(m.sources || []), id];
+  changed();
+}
+let sessionsP = null;
+function loadSessions() {
+  if (S.sessions) return Promise.resolve();
+  return (sessionsP ??= api("/api/sessions").then((r) => { S.sessions = r.items || []; }).catch((e) => { $("#status").textContent = e.message; }).finally(() => { sessionsP = null; }));
+}
+async function openPicker(i) {
+  S.pick = i;
+  const m = S.members[i];
+  $("#pk-title").textContent = `Link threads to ${m.name || "this member"}`;
+  $("#pk-note").textContent = S.pre && S.pre.capsule && !S.pre.capsule.cli
+    ? "Capsule isn't installed, so the member reads these threads itself when it starts (no harvest cost). Nothing is sent to them."
+    : "Linked threads are harvested into the member's knowledge. Nothing is sent to them.";
+  $("#picker").classList.add("on");
+  $("#pk-q").value = "";
+  $("#pk-list").replaceChildren(h("div", { style: "padding:12px" }, spinner(), " loading local threads…"));
+  await loadSessions();
+  if (!S.sugg[i] && (m.name || (m.repos || []).length)) {
+    try { S.sugg[i] = await api("/api/suggest", { seat: seatOf(m) }); } catch (e) { console.error("team-builder: suggest failed:", e); S.sugg[i] = []; }
+  }
+  drawPicker();
+  $("#pk-q").focus();
+}
+function drawPicker() {
+  const i = S.pick, m = S.members[i];
+  if (!m) return;
+  const q = $("#pk-q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const sug = new Map((S.sugg[i] || []).map((x, n) => [x.id, n]));
+  let rows = (S.sessions || []).filter((x) => {
+    if ((x.archived || x.automation) && !(m.sources || []).includes(x.id)) return false;
+    const hay = [x.id, x.name, x.summary, x.cwd, x.repository, x.branch].join(" ").toLowerCase();
+    return q.every((t) => hay.includes(t));
+  });
+  rows.sort((a, b) => (sug.has(a.id) ? sug.get(a.id) : 1e9) - (sug.has(b.id) ? sug.get(b.id) : 1e9));
+  const total = rows.length;
+  rows = rows.slice(0, 250);
+  $("#pk-count").textContent = `${total} thread(s)`;
+  const toggle = (id) => {
+    if ((m.sources || []).includes(id)) unlink(i, id); else link(i, id);
+    drawPicker();
+  };
+  $("#pk-list").replaceChildren(...(rows.length ? rows.map((x) => {
+    const on = (m.sources || []).includes(x.id);
+    const other = S.members.find((o, j) => j !== i && (o.sources || []).includes(x.id));
+    return h("div", { class: on ? "srow on" : "srow", onclick: () => toggle(x.id) },
+      h("input", { type: "checkbox", checked: on, tabindex: "-1" }),
+      h("div", {},
+        h("div", { class: "nm" }, x.name || "(untitled)",
+          sug.has(x.id) ? h("span", { class: "badge ok" }, "suggested") : null,
+          x.capsule ? h("span", { class: "badge cap" }, "capsule") : null,
+          other ? h("span", { class: "badge" }, `on ${other.name}`) : null),
+        h("div", { class: "cwd" }, home(x.cwd) + (x.branch ? " · " + x.branch : ""))),
+      h("div", { class: "note", style: "margin:0" }, ago(x.last_activity)));
+  }) : [h("div", { style: "padding:12px", class: "note" }, "No threads match.")]));
+}
+$("#pk-q").oninput = drawPicker;
+$("#pk-done").onclick = () => { $("#picker").classList.remove("on"); render(); };
+$("#picker").onclick = (e) => { if (e.target.id === "picker") $("#pk-done").onclick(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#picker").classList.contains("on")) $("#pk-done").onclick(); });
+
+// ---------- events ----------
+async function preflight() {
+  if (!S.folder) return;
+  S.prop = null; S.propBusy = false; // the last folder's proposal never shows for this one
+  S.preBusy = true; render();
+  try {
+    S.pre = await api(`/api/preflight?folder=${encodeURIComponent(S.folder)}`);
+    const main = (S.pre.git || {}).worktree_of;
+    if (main && main !== S.folder) {
+      // a team lives in the main checkout, never in a git worktree: move to the same folder there
+      $("#status").textContent = `This chat is in a git worktree; the team goes in the main checkout: ${main}`;
+      S.folder = main; S.folderSource = "main checkout";
+      S.pre = await api(`/api/preflight?folder=${encodeURIComponent(S.folder)}`);
+    }
+    if (!S.name && S.pre.name_suggestion) S.name = S.pre.name_suggestion;
+  } catch (e) {
+    S.pre = { exists: false };
+    $("#status").textContent = e.message;
+  }
+  S.preBusy = false; changed(); render();
+  loadProposal();
+}
+$("#folder").onchange = () => { S.folder = $("#folder").value.trim(); S.folderSource = "typed"; preflight(); };
+$("#folder-change").onclick = () => { S.editFolder = true; render(); $("#folder").focus(); $("#folder").select(); };
+$("#check").onclick = () => { S.folder = $("#folder").value.trim(); S.folderSource = "typed"; S.editFolder = false; preflight(); };
+$("#name").oninput = () => { S.name = $("#name").value.trim(); changed(); };
+$("#name").onchange = render;
+$("#reviewer").onchange = () => { S.reviewer = $("#reviewer").checked; changed(); };
+$("#ops").onchange = () => { S.ops = $("#ops").checked; changed(); };
+$("#presenter").onchange = () => { S.presenter = $("#presenter").checked; changed(); };
+$("#add").onclick = () => { S.members.push({ name: "", sources: [], repos: [], repo_paths: {} }); changed(); render(); $("#members").lastElementChild.querySelector("input").focus(); };
+$("#create").onclick = async () => {
+  $("#create").disabled = true;
+  $("#status").replaceChildren(spinner(), " saving…");
+  try { S.created = await api("/api/create", { draft: draft() }); } catch (e) { S.created = { ok: false, errors: [e.message] }; }
+  render();
+};
+
+async function poll(rev) {
+  try {
+    const r = await api("/api/rev");
+    if (r.rev !== rev) {
+      const st = await api("/api/state");
+      if (st.draftRev !== S.draftRev && st.draft) {
+        const before = S.folder;
+        S.draftRev = st.draftRev; fromDraft(st.draft);
+        if (S.folder !== before && S.folder === st.folder) { S.folderSource = st.folderSource || ""; S.editFolder = false; }
+        if (S.folder !== before) await preflight();
+        if (!$("#picker").classList.contains("on")) render();
+      }
+      rev = r.rev;
+    }
+  } catch { /* panel closed */ }
+  setTimeout(() => poll(rev), 1500);
+}
+(async function init() {
+  const st = await api("/api/state");
+  S.draftRev = st.draftRev || 0;
+  fromDraft(st.draft);
+  S.folder = S.folder || st.folder || "";
+  S.folderSource = st.folder && S.folder === st.folder ? st.folderSource || "" : "typed";
+  S.name = S.name || st.name || "";
+  if (!S.members.length) S.members.push({ name: "", sources: [], repos: [], repo_paths: {} });
+  render();
+  if (S.folder) await preflight();
+  loadSessions().then(() => { if (!$("#picker").classList.contains("on")) render(); });
+  poll(st.rev);
+})();
+</script>
+</body>
+</html>

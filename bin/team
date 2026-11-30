@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""claude-team CLI entry. `.team/bin/team` (core's shim) execs this file with `--root <context root>`.
+
+This file stays parseable by Python 3.9 (macOS /usr/bin/python3): on an older interpreter it re-execs itself
+with the first 3.11+ one (TEAM_PYTHON, then core's candidate list), else exits 4. It sets no environment
+variable (core--runtime inv. 7).
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+CANDIDATES = ("python3.14", "python3.13", "python3.12", "python3.11", "/opt/homebrew/bin/python3",
+              "/usr/local/bin/python3")
+PROBE = "import sys, tomllib; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
+
+
+def _works(py):
+    try:
+        return subprocess.run([py, "-c", PROBE], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _python():
+    chosen = os.environ.get("TEAM_PYTHON")
+    if chosen:
+        path = chosen if os.path.isabs(chosen) else shutil.which(chosen)  # execv doesn't search PATH
+        return path if path and _works(path) else None
+    for c in CANDIDATES:
+        path = c if os.path.isabs(c) else shutil.which(c)
+        if path and _works(path):
+            return path
+    return None
+
+
+def _in_team():
+    """A live .team/ (team.toml and team.local.json) above CLAUDE_PROJECT_DIR or the cwd; plain os.path, for 3.9."""
+    for start in (os.environ.get("CLAUDE_PROJECT_DIR"), os.getcwd()):
+        d = os.path.realpath(start) if start else None
+        while d:
+            t = os.path.join(d, ".team")
+            if os.path.isfile(os.path.join(t, "team.toml")) and os.path.isfile(os.path.join(t, "team.local.json")):
+                return True
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    return False
+
+
+NEEDS = "claude-team needs Python 3.11+ (set TEAM_PYTHON)"
+
+if sys.version_info < (3, 11):
+    py = _python()
+    if not py:
+        if sys.argv[1:2] == ["hook"]:
+            # A hook runs in every session where the plugin is enabled: never an error outside a team, and inside
+            # one a notice for the human instead of a failed hook (the send itself goes ahead unchecked).
+            if sys.argv[2:3] in (["session-start"], ["pre-send"]) and _in_team():
+                sys.stdout.write('{"systemMessage": "digiteam: %s; team hooks are off"}\n' % NEEDS)
+            sys.exit(0)
+        sys.stderr.write("team: %s\n" % NEEDS)
+        sys.exit(4)
+    os.execv(py, [py, os.path.realpath(__file__), *sys.argv[1:]])
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
+from claude_team.cli import main  # noqa: E402
+
+sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,9 @@
+{
+  "name": "digiteam",
+  "version": "0.2.0",
+  "description": "A team of long-lived Claude Code background sessions: a supervisor plus seats that each own a repo or area, coordinated through .team/ and Claude Code's own SendMessage, shown in cmux.",
+  "author": {"name": "ddu4"},
+  "repository": "https://github.com/ddu4/digiteam",
+  "license": "MIT",
+  "keywords": ["team", "multi-session", "supervisor", "seats", "background-sessions", "cmux"]
+}

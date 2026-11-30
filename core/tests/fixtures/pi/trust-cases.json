@@ -1,0 +1,280 @@
+{
+ "about": "pi_trust cases for team.py trust/check (the team's host extension's project-trust answer). <root> is the team's context root (a realpath), <parent> its parent dir; `home` overrides $HOME for the case.",
+ "valid": {
+  "approve": true,
+  "root": "<root>",
+  "resources": [
+   ".pi/extensions",
+   ".pi/settings.json"
+  ],
+  "ancestor_resources": [
+   "<parent>/.agents/skills"
+  ],
+  "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "at": "2026-11-22T17:00:00Z"
+ },
+ "also_valid": [
+  {
+   "why": "milliseconds, as JavaScript writes them",
+   "set": {
+    "at": "2026-11-22T17:00:00.000Z"
+   }
+  },
+  {
+   "why": "declined, nothing gated",
+   "set": {
+    "approve": false,
+    "resources": [],
+    "ancestor_resources": []
+   }
+  },
+  {
+   "why": "every gated entry",
+   "set": {
+    "resources": [
+     ".pi/settings.json",
+     ".pi/mcp.json",
+     ".pi/extensions",
+     ".pi/skills",
+     ".pi/prompts",
+     ".pi/themes",
+     ".pi/SYSTEM.md",
+     ".pi/APPEND_SYSTEM.md",
+     ".agents/skills"
+    ]
+   }
+  },
+  {
+   "why": "the filesystem root as an ancestor",
+   "set": {
+    "ancestor_resources": [
+     "/.agents/skills"
+    ]
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "why": "not an object",
+   "replace": [
+    true
+   ],
+   "error": "must be a JSON object"
+  },
+  {
+   "why": "unknown key",
+   "set": {
+    "extra": 1
+   },
+   "error": "unknown key 'extra'"
+  },
+  {
+   "why": "missing key",
+   "unset": [
+    "digest"
+   ],
+   "error": "missing key 'digest'"
+  },
+  {
+   "why": "approve is not a bool",
+   "set": {
+    "approve": "yes"
+   },
+   "error": "approve must be true or false"
+  },
+  {
+   "why": "approve as a number",
+   "set": {
+    "approve": 1
+   },
+   "error": "approve must be true or false"
+  },
+  {
+   "why": "root is not the context root",
+   "set": {
+    "root": "/"
+   },
+   "error": "must be the team's context root"
+  },
+  {
+   "why": "resource with a traversal",
+   "set": {
+    "resources": [
+     ".pi/../../etc/passwd"
+    ]
+   },
+   "error": "is not one of Pi's gated entries"
+  },
+  {
+   "why": "absolute resource",
+   "set": {
+    "resources": [
+     "/etc/passwd"
+    ]
+   },
+   "error": "is not one of Pi's gated entries"
+  },
+  {
+   "why": "resource Pi doesn't gate",
+   "set": {
+    "resources": [
+     ".pi"
+    ]
+   },
+   "error": "is not one of Pi's gated entries"
+  },
+  {
+   "why": "duplicate resource",
+   "set": {
+    "resources": [
+     ".pi/mcp.json",
+     ".pi/mcp.json"
+    ]
+   },
+   "error": "resources lists an entry twice"
+  },
+  {
+   "why": "resources is not a list",
+   "set": {
+    "resources": ".pi/mcp.json"
+   },
+   "error": "resources must be a list of strings"
+  },
+  {
+   "why": "ancestor not normalized",
+   "set": {
+    "ancestor_resources": [
+     "<parent>/x/../.agents/skills"
+    ]
+   },
+   "error": "absolute, normalized"
+  },
+  {
+   "why": "relative ancestor",
+   "set": {
+    "ancestor_resources": [
+     "parent/.agents/skills"
+    ]
+   },
+   "error": "absolute, normalized"
+  },
+  {
+   "why": "ancestor entry is not .agents/skills",
+   "set": {
+    "ancestor_resources": [
+     "<parent>/.pi/extensions"
+    ]
+   },
+   "error": "absolute, normalized"
+  },
+  {
+   "why": "control character",
+   "set": {
+    "ancestor_resources": [
+     "<parent>/\u001b[31m/.agents/skills"
+    ]
+   },
+   "error": "absolute, normalized"
+  },
+  {
+   "why": "the root itself",
+   "set": {
+    "ancestor_resources": [
+     "<root>/.agents/skills"
+    ]
+   },
+   "error": "is not in a proper ancestor"
+  },
+  {
+   "why": "below the root",
+   "set": {
+    "ancestor_resources": [
+     "<root>/sub/.agents/skills"
+    ]
+   },
+   "error": "is not in a proper ancestor"
+  },
+  {
+   "why": "a sibling that shares the root's prefix",
+   "set": {
+    "ancestor_resources": [
+     "<root>x/.agents/skills"
+    ]
+   },
+   "error": "is not in a proper ancestor"
+  },
+  {
+   "why": "the home dir",
+   "home": "<parent>",
+   "error": "is in the home dir"
+  },
+  {
+   "why": "duplicate ancestor",
+   "set": {
+    "ancestor_resources": [
+     "<parent>/.agents/skills",
+     "<parent>/.agents/skills"
+    ]
+   },
+   "error": "ancestor_resources lists an entry twice"
+  },
+  {
+   "why": "digest in upper case",
+   "set": {
+    "digest": "sha256:0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "error": "digest must be"
+  },
+  {
+   "why": "another digest algorithm",
+   "set": {
+    "digest": "md5:0123456789abcdef0123456789abcdef"
+   },
+   "error": "digest must be"
+  },
+  {
+   "why": "at with an offset",
+   "set": {
+    "at": "2026-11-22T17:00:00+01:00"
+   },
+   "error": "at must be"
+  },
+  {
+   "why": "at with microseconds",
+   "set": {
+    "at": "2026-11-22T17:00:00.123456Z"
+   },
+   "error": "at must be"
+  },
+  {
+   "why": "digest with a trailing newline",
+   "set": {
+    "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "error": "digest must be"
+  },
+  {
+   "why": "at with a trailing newline",
+   "set": {
+    "at": "2026-11-22T17:00:00Z\n"
+   },
+   "error": "at must be"
+  },
+  {
+   "why": "at is not a real time",
+   "set": {
+    "at": "2026-13-45T25:61:61Z"
+   },
+   "error": "at must be"
+  },
+  {
+   "why": "C1 control character",
+   "set": {
+    "ancestor_resources": [
+     "<parent>/a\u009bb/.agents/skills"
+    ]
+   },
+   "error": "absolute, normalized"
+  }
+ ]
+}

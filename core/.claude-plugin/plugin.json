@@ -1,0 +1,18 @@
+{
+  "name": "capsule-team",
+  "version": "0.4.0",
+  "description": "Build a team of long-lived Copilot sessions for a context too big for one thread: a supervisor plus expert seats that each own a repo or service, its setup and its knowledge. /team create is one canvas page (folder, team name, members with linked threads, optional reviewer, ops and presenter); it scaffolds .team/ with a tested toolkit (knowledge store, bookkeeping, ops terminal, metrics), harvests linked threads through the capsule-mem plugin when installed, and starts a detached supervisor.",
+  "author": {
+    "name": "ddu4"
+  },
+  "keywords": [
+    "team",
+    "multi-session",
+    "supervisor",
+    "seats",
+    "context",
+    "knowledge",
+    "canvas"
+  ],
+  "extensions": "extensions"
+}

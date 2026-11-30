@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""claude-team shim: /team create writes it to <context root>/.team/bin/team on a team with host = "claude".
+
+It runs the team plugin's own CLI (hostdata.CLAUDE_PLUGIN), `<plugin>/bin/team --root <context root> ARGS...`, and nothing else
+(design §7.1):
+- the team home must be the live one, holding team.local.json (a task worktree's tracked copy of .team/ has none);
+- the interpreter is TEAM_PYTHON, else this Python if it is 3.11+, else the first installed 3.11+ that core's tools
+  also try, each only if it imports tomllib;
+- the plugin is found by bin/hostdata.py (env CLAUDE_TEAM_PLUGIN_ROOT, team.local.json paths.claude_team_plugin,
+  then the installed copy);
+- it sets no environment variable: the claude daemon would hand it to every seat of every team.
+Any failure exits 4 (runtime's environment error). Keep this file parseable by Python 3.9.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+BIN = os.path.dirname(os.path.abspath(__file__))
+TEAM = os.path.dirname(BIN)
+ROOT = os.path.dirname(TEAM)
+CANDIDATES = ("python3.14", "python3.13", "python3.12", "python3.11", "/opt/homebrew/bin/python3", "/usr/local/bin/python3")
+
+
+def fail(msg):
+    sys.stderr.write(f"team: {msg}\n")
+    sys.exit(4)
+
+
+def has_tomllib(py):
+    try:
+        return subprocess.run([py, "-c", "import tomllib"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def python():
+    mine = sys.version_info >= (3, 11)
+    explicit = os.environ.get("TEAM_PYTHON")
+    if explicit:
+        path = shutil.which(explicit) or explicit
+        if mine and os.path.realpath(path) == os.path.realpath(sys.executable):
+            return sys.executable
+        if has_tomllib(path):
+            return path
+        sys.stderr.write(f"team: TEAM_PYTHON={explicit} has no tomllib (needs 3.11+); looking for another Python\n")
+    if mine:
+        return sys.executable
+    for c in CANDIDATES:
+        p = shutil.which(c)
+        if p and has_tomllib(p):
+            return p
+    fail(f"the team CLI needs Python 3.11+ (this is {sys.version.split()[0]}); install one or set TEAM_PYTHON")
+
+
+def main():
+    local_json = os.path.join(TEAM, "team.local.json")
+    if not os.path.isfile(local_json):
+        fail(f"{TEAM} is not the live team home (no team.local.json); run the context root's .team/bin/team")
+    try:
+        with open(local_json, encoding="utf-8") as f:
+            loc = json.load(f)
+    except (OSError, ValueError) as e:
+        fail(f"team.local.json: {e}")
+    sys.path.insert(0, BIN)
+    try:
+        import hostdata
+    except ImportError:
+        fail(f"{BIN}/hostdata.py is missing: copy the toolkit into .team/bin/ again")
+    plugin = hostdata.claude_team_plugin(local=loc if isinstance(loc, dict) else {}, root=ROOT)
+    if not plugin["root"]:
+        fail(f"the {hostdata.CLAUDE_PLUGIN} plugin was not found: install it, or `python3 .team/bin/team.py paths "
+             "--set claude_team_plugin=<dir>`")
+    py = python()
+    cli = os.path.join(plugin["root"], "bin", "team")
+    os.execv(py, [py, cli, "--root", ROOT] + sys.argv[1:])
+
+
+if __name__ == "__main__":
+    main()

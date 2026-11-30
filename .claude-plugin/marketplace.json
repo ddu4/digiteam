@@ -1,0 +1,14 @@
+{
+  "name": "digiteam",
+  "owner": {
+    "name": "ddu4"
+  },
+  "plugins": [
+    {
+      "name": "digiteam",
+      "source": "./",
+      "description": "A team of long-lived Claude Code background sessions: a supervisor plus seats, coordinated through .team/ and Claude Code's own SendMessage, shown in cmux."
+    }
+  ],
+  "description": "digiteam (github.com/ddu4/digiteam). Add it with `claude plugin marketplace add ddu4/digiteam`, or a local clone's path for development (loaded live from the clone)."
+}

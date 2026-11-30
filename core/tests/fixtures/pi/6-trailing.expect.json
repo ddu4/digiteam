@@ -1,0 +1,97 @@
+{
+ "fixture": "trailing",
+ "pi": "1.6.0",
+ "generator": "test/pi/fixtures.gen.ts",
+ "provenance": {
+  "pi": [
+   "piSessionStats",
+   "piContext",
+   "context.piWithTrailingEstimate"
+  ],
+  "derived": [
+   "sessionId",
+   "header",
+   "name",
+   "teamIds",
+   "entryTypes",
+   "humanInput",
+   "context.usageOnly",
+   "transcript"
+  ]
+ },
+ "sessionId": "f46448ac-29c1-4f72-ad20-443177c3a061",
+ "header": {
+  "cwd": "/tmp/team-fixture/root"
+ },
+ "name": "fx: trail",
+ "teamIds": [
+  "m-01M80F69Z5EJQ3MMCAESYTW0M0",
+  "m-01M80F6A2DVSKGKC8XFDA5MDEF"
+ ],
+ "entryTypes": {
+  "model_change": 1,
+  "thinking_level_change": 1,
+  "session_info": 1,
+  "message": 2,
+  "custom_message": 2
+ },
+ "humanInput": {
+  "userMessages": 0,
+  "askHumanCalls": 0,
+  "total": 0
+ },
+ "piSessionStats": {
+  "sessionFile": "/tmp/team-fixture/scratch/rpc-2026-11-22T01-51-04-683Z_f46448ac-29c1-4f72-ad20-443177c3a061.jsonl",
+  "sessionId": "f46448ac-29c1-4f72-ad20-443177c3a061",
+  "userMessages": 0,
+  "assistantMessages": 1,
+  "toolCalls": 0,
+  "toolResults": 0,
+  "totalMessages": 2,
+  "tokens": {
+   "input": 0,
+   "output": 21,
+   "cacheRead": 0,
+   "cacheWrite": 1672,
+   "total": 1693
+  },
+  "cost": 0,
+  "contextUsage": {
+   "tokens": 1722,
+   "contextWindow": 128000,
+   "percent": 1.3453125
+  }
+ },
+ "context": {
+  "usageOnly": 1693,
+  "piWithTrailingEstimate": 1722
+ },
+ "transcript": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F69Z5EJQ3MMCAESYTW0M0 from supervisor → trail · envelope]\nfirst task"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F69Z5EJQ3MMCAESYTW0M0 from supervisor → trail · envelope]"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F6A2DVSKGKC8XFDA5MDEF from supervisor → trail · envelope]\na long task, interrupted\n#sleep 4000"
+  ]
+ ],
+ "piContext": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F69Z5EJQ3MMCAESYTW0M0 from supervisor → trail · envelope]\nfirst task"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F69Z5EJQ3MMCAESYTW0M0 from supervisor → trail · envelope]"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F6A2DVSKGKC8XFDA5MDEF from supervisor → trail · envelope]\na long task, interrupted\n#sleep 4000"
+  ]
+ ]
+}

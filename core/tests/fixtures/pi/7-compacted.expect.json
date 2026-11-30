@@ -1,0 +1,102 @@
+{
+ "fixture": "compacted",
+ "pi": "1.6.0",
+ "generator": "test/pi/fixtures.gen.ts",
+ "provenance": {
+  "pi": [
+   "piSessionStats",
+   "piContext",
+   "context.piWithTrailingEstimate"
+  ],
+  "derived": [
+   "sessionId",
+   "header",
+   "name",
+   "teamIds",
+   "entryTypes",
+   "humanInput",
+   "context.usageOnly",
+   "transcript"
+  ]
+ },
+ "sessionId": "8bd8118e-fb6f-4159-84ab-c88dc123d37c",
+ "header": {
+  "cwd": "/tmp/team-fixture/root"
+ },
+ "name": "fx: comp",
+ "teamIds": [
+  "m-01M80F6B62F8KHXTGVMK5A5XYD",
+  "m-01M80F6B99071WTX618QZYG5Y5"
+ ],
+ "entryTypes": {
+  "model_change": 1,
+  "thinking_level_change": 1,
+  "session_info": 1,
+  "message": 3,
+  "custom_message": 2,
+  "compaction": 1
+ },
+ "humanInput": {
+  "userMessages": 0,
+  "askHumanCalls": 0,
+  "total": 0
+ },
+ "piSessionStats": {
+  "sessionFile": "/tmp/team-fixture/scratch/rpc-2026-11-22T01-51-05-924Z_8bd8118e-fb6f-4159-84ab-c88dc123d37c.jsonl",
+  "sessionId": "8bd8118e-fb6f-4159-84ab-c88dc123d37c",
+  "userMessages": 0,
+  "assistantMessages": 2,
+  "toolCalls": 0,
+  "toolResults": 0,
+  "totalMessages": 3,
+  "tokens": {
+   "input": 638,
+   "output": 64,
+   "cacheRead": 1671,
+   "cacheWrite": 1719,
+   "total": 4092
+  },
+  "cost": 0,
+  "contextUsage": {
+   "tokens": null,
+   "contextWindow": 128000,
+   "percent": null
+  }
+ },
+ "context": {
+  "usageOnly": null,
+  "piWithTrailingEstimate": null
+ },
+ "transcript": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F6B62F8KHXTGVMK5A5XYD from supervisor → comp · envelope]\nfirst task"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F6B62F8KHXTGVMK5A5XYD from supervisor → comp · envelope]"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F6B99071WTX618QZYG5Y5 from supervisor → comp · envelope]\nsecond task"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F6B99071WTX618QZYG5Y5 from supervisor → comp · envelope]"
+  ],
+  [
+   "compaction",
+   "## Summary\nfaux summary of the conversation\n\n---\n\n**Turn Context (split turn):**\n\n## Summary\nfaux summary of the conversation"
+  ]
+ ],
+ "piContext": [
+  [
+   "compactionSummary",
+   "## Summary\nfaux summary of the conversation\n\n---\n\n**Turn Context (split turn):**\n\n## Summary\nfaux summary of the conversation"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F6B99071WTX618QZYG5Y5 from supervisor → comp · envelope]"
+  ]
+ ]
+}

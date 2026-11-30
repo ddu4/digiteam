@@ -1,0 +1,108 @@
+{
+ "schema": "claude-team/status",
+ "version": 1,
+ "generated_at": "2026-11-28T12:00:00Z",
+ "team": "acme",
+ "root": "/Users/me/work/acme",
+ "source": {
+  "ok": true,
+  "error": null,
+  "board_error": null
+ },
+ "members": [
+  {
+   "member": "supervisor",
+   "name": "acme:supervisor",
+   "role": "supervisor",
+   "staffing": "active",
+   "staffed": true,
+   "state": "idle",
+   "waiting_for": null,
+   "job_id": "5a5a5a5a",
+   "session_id": "5a5a5a5a-0000-4000-8000-000000005a5a",
+   "generation": 1,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 101,
+   "down": null,
+   "problems": [
+    "foreground_copy",
+    "plugin_stale"
+   ],
+   "claude": {
+    "id": "5a5a5a5a",
+    "kind": "background",
+    "state": "done",
+    "status": "idle",
+    "name": "acme:supervisor",
+    "startedAt": 1764331200000
+   }
+  },
+  {
+   "member": "core",
+   "name": "acme:core",
+   "role": "repo",
+   "staffing": "active",
+   "staffed": true,
+   "state": "idle",
+   "waiting_for": null,
+   "job_id": "c0c0c0c0",
+   "session_id": "c0c0c0c0-0000-4000-8000-00000000c0c0",
+   "generation": 2,
+   "launched_at": "2026-11-28T09:00:00Z",
+   "pid": 102,
+   "down": null,
+   "problems": [
+    "name_mismatch"
+   ],
+   "claude": {
+    "id": "c0c0c0c0",
+    "kind": "background",
+    "state": "done",
+    "status": "idle",
+    "name": "acme:core (2)",
+    "startedAt": 1764331200000
+   }
+  }
+ ],
+ "orphans": [
+  {
+   "id": "9e9e9e9e",
+   "name": "acme:core",
+   "member": "core",
+   "reason": "duplicate",
+   "state": "stopped",
+   "status": null,
+   "sessionId": "9e9e9e9e-0000-4000-8000-000000009e9e"
+  },
+  {
+   "id": "0f0f0f0f",
+   "name": "old session",
+   "member": "core",
+   "reason": "previous_generation",
+   "state": "done",
+   "status": "idle",
+   "sessionId": "0f0f0f0f-0000-4000-8000-000000000f0f"
+  },
+  {
+   "id": "7d7d7d7d",
+   "name": "acme:gone (2)",
+   "member": "gone",
+   "reason": "collision",
+   "state": "done",
+   "status": null,
+   "sessionId": "7d7d7d7d-0000-4000-8000-000000007d7d"
+  }
+ ],
+ "assignments": [],
+ "guard": {
+  "daemon": "running",
+  "pid": 4242,
+  "tainted": false,
+  "names": [],
+  "secret_shaped": [],
+  "unexpected": [
+   "GIT_ASKPASS"
+  ],
+  "provider": "firstParty"
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "fixture": "usage",
+ "pi": "1.6.0",
+ "generator": "test/pi/fixtures.gen.ts",
+ "provenance": {
+  "pi": [
+   "piSessionStats",
+   "piContext",
+   "context.piWithTrailingEstimate"
+  ],
+  "derived": [
+   "sessionId",
+   "header",
+   "name",
+   "teamIds",
+   "entryTypes",
+   "humanInput",
+   "context.usageOnly",
+   "transcript"
+  ]
+ },
+ "sessionId": "0332e478-8434-4b17-a829-ab3c0b628f7c",
+ "header": {
+  "cwd": "/tmp/team-fixture/root"
+ },
+ "name": "fx: rev",
+ "teamIds": [
+  "m-01M80F65E2RTJWVAMR91MTH7D3",
+  "m-01M80F65H8MJKK0J569R0TJKWF",
+  "m-01M80F65MES5XTKZ6DF3DSYPYM",
+  "m-01M80F665DKJN1R6QDSFDM1QPH",
+  "m-01M80F66PVNE7F609W31VR9234"
+ ],
+ "entryTypes": {
+  "model_change": 1,
+  "thinking_level_change": 1,
+  "session_info": 1,
+  "message": 8,
+  "custom_message": 5,
+  "branch_summary": 1,
+  "compaction": 1,
+  "usage": 1
+ },
+ "humanInput": {
+  "userMessages": 0,
+  "askHumanCalls": 0,
+  "total": 0
+ },
+ "piSessionStats": {
+  "sessionFile": "/tmp/team-fixture/scratch/rpc-2026-11-22T01-51-00-030Z_0332e478-8434-4b17-a829-ab3c0b628f7c.jsonl",
+  "sessionId": "0332e478-8434-4b17-a829-ab3c0b628f7c",
+  "userMessages": 0,
+  "assistantMessages": 6,
+  "toolCalls": 1,
+  "toolResults": 1,
+  "totalMessages": 8,
+  "tokens": {
+   "input": 2097,
+   "output": 351,
+   "cacheRead": 12877,
+   "cacheWrite": 2042,
+   "total": 17367
+  },
+  "cost": 0,
+  "contextUsage": {
+   "tokens": 1778,
+   "contextWindow": 128000,
+   "percent": 1.3890625
+  }
+ },
+ "context": {
+  "usageOnly": 1778,
+  "piWithTrailingEstimate": 1778
+ },
+ "transcript": [
+  [
+   "custom:team.message",
+   "[team message m-01M80F65E2RTJWVAMR91MTH7D3 from supervisor → rev · envelope]\nfirst task"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F65E2RTJWVAMR91MTH7D3 from supervisor → rev · envelope]"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F65H8MJKK0J569R0TJKWF from supervisor → rev · envelope]\nnested work\n#tool lab_nested {}"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F65H8MJKK0J569R0TJKWF from supervisor → rev · envelope]\n→ lab_nested({})"
+  ],
+  [
+   "toolResult",
+   "nested work done"
+  ],
+  [
+   "assistant",
+   "tool lab_nested done: nested work done"
+  ],
+  [
+   "branch_summary",
+   "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\n## Summary\nfaux summary of the conversation"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F665DKJN1R6QDSFDM1QPH from supervisor → rev · envelope]\nafter the tree"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F665DKJN1R6QDSFDM1QPH from supervisor → rev · envelope]"
+  ],
+  [
+   "compaction",
+   "## Summary\nfaux summary of the conversation\n\n---\n\n**Turn Context (split turn):**\n\n## Summary\nfaux summary of the conversation"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F66PVNE7F609W31VR9234 from supervisor → rev · envelope]\nafter the compaction"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F66PVNE7F609W31VR9234 from supervisor → rev · envelope]"
+  ]
+ ],
+ "piContext": [
+  [
+   "compactionSummary",
+   "## Summary\nfaux summary of the conversation\n\n---\n\n**Turn Context (split turn):**\n\n## Summary\nfaux summary of the conversation"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F665DKJN1R6QDSFDM1QPH from supervisor → rev · envelope]"
+  ],
+  [
+   "custom:team.message",
+   "[team message m-01M80F66PVNE7F609W31VR9234 from supervisor → rev · envelope]\nafter the compaction"
+  ],
+  [
+   "assistant",
+   "ack: [team message m-01M80F66PVNE7F609W31VR9234 from supervisor → rev · envelope]"
+  ]
+ ],
+ "synthetic": [
+  "the last entry (usage, kind cache_warm, id 5ca1ab1e): Pi 1.6.0 warms caches only for providers with a prompt-cache TTL"
+ ]
+}
