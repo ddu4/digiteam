@@ -2,7 +2,8 @@
 
 Covers: auto ids with team.toml prefixes and the initials fallback; validation errors (statement length,
 citations, due/as_of dates, verified evidence, unknown fields) with nothing written; batch add with
-`_ref` / `supersedes: "@x"`; supersede, retire, archive; render (budget switch to `short`, `[as of]` and
+`_ref` / `supersedes: "@x"`; update and supersede adding to list fields (citations, tags, watch_paths)
+without duplicates, and --replace / --drop-* (`_replace` / `_drop` in --json) changing them; supersede, retire, archive; render (budget switch to `short`, `[as of]` and
 `[due]`); `due` ordering; `query`; `validate`; the built-in secret scanner; the store lock
 (`.team/.kn.lock`: parallel writers lose nothing, dead-pid reclaim, live/no-pid lock timeout, readers
 unaffected) and unique temp files (none left behind).
@@ -260,6 +261,144 @@ class Lifecycle(KnTest):
         self.assertEqual(q.stdout, "")
         q = self.ok("query", "--seat", "blueprint-runtime", "--id", "BPR-RBK-001", "--include-archive", "--json")
         self.assertEqual(json.loads(q.stdout)["status"], "superseded")
+
+
+class ListFields(KnTest):
+    """update and supersede add to citations/tags/watch_paths; --replace and --drop-* change them on purpose."""
+    SEAT = "blueprint-runtime"
+
+    def setUp(self):
+        super().setUp()
+        self.add(self.SEAT, "bp-api listens on 8080.", "fact", "--cite", "code:src/api.py:10@aaaaaaa",
+                 "--tag", "api", "--watch", "src/api.py")
+
+    def it(self, iid="BPR-FCT-001"):
+        return self.by_id(self.SEAT)[iid]
+
+    def refs(self, iid="BPR-FCT-001"):
+        return [(c["type"], c["ref"], c.get("sha")) for c in self.it(iid)["citations"]]
+
+    def test_cite_tag_watch_append_and_skip_duplicates(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--cite", "pr:#12@bbbbbbb",
+                "--cite", "doc:docs/x.md", "--tag", "api", "--tag", "port", "--watch", "src/api.py", "--watch", "src/cfg.py")
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None), ("code", "src/api.py:10", "aaaaaaa"), ("pr", "#12", "bbbbbbb")])
+        self.assertEqual(self.it()["tags"], ["api", "port"])
+        self.assertEqual(self.it()["watch_paths"], ["src/api.py", "src/cfg.py"])
+
+    def test_json_patch_appends_single_and_bulk(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--json",
+                json.dumps({"citations": [{"type": "pr", "ref": "#12"}], "tags": ["port"]}))
+        self.ok("update", "--seat", self.SEAT, "--json",
+                json.dumps([{"id": "BPR-FCT-001", "citations": [{"type": "pr", "ref": "#12"}, {"type": "doc", "ref": "d.md"}]}]))
+        self.assertEqual([r[:2] for r in self.refs()],
+                         [("doc", "docs/x.md"), ("code", "src/api.py:10"), ("pr", "#12"), ("doc", "d.md")])
+        self.assertEqual(self.it()["tags"], ["api", "port"])
+
+    def test_flags_and_json_lists_add_up(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--tag", "port",
+                "--json", json.dumps({"tags": ["tls"]}))
+        self.assertEqual(self.it()["tags"], ["api", "port", "tls"])
+
+    def test_replace_sets_the_list(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--replace", "citations", "--cite", "pr:#12",
+                "--replace", "tags", "--tag", "port")
+        self.assertEqual(self.refs(), [("pr", "#12", None)])
+        self.assertEqual(self.it()["tags"], ["port"])
+        self.assertEqual(self.it()["watch_paths"], ["src/api.py"])
+
+    def test_replace_without_values_fails(self):
+        before = self.snapshot(self.SEAT)
+        r = self.kn("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--replace", "tags")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--replace tags", r.stderr)
+        self.assertEqual(self.snapshot(self.SEAT), before)
+
+    def test_drop_by_ref_any_sha_or_exact_sha(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--cite", "code:src/api.py:10@ccccccc")
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10@aaaaaaa")
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None), ("code", "src/api.py:10", "ccccccc")])
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10",
+                "--drop-tag", "api", "--drop-watch", "src/api.py")
+        it = self.it()
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None)])
+        self.assertNotIn("tags", it)
+        self.assertNotIn("watch_paths", it)
+
+    def test_drop_then_add_swaps(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10",
+                "--cite", "code:src/api.py:12@ddddddd")
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None), ("code", "src/api.py:12", "ddddddd")])
+
+    def test_drop_that_matches_nothing_writes_nothing(self):
+        before = self.snapshot(self.SEAT)
+        for flag, val in (("--drop-cite", "pr:#404"), ("--drop-tag", "nope"), ("--drop-watch", "nope/**")):
+            r = self.kn("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", flag, val)
+            self.assertNotEqual(r.returncode, 0, flag)
+            self.assertIn("matches nothing", r.stderr)
+        self.assertEqual(self.snapshot(self.SEAT), before)
+
+    def test_dropping_every_citation_fails_validation(self):
+        before = self.snapshot(self.SEAT)
+        r = self.kn("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10",
+                    "--drop-cite", "doc:docs/x.md")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.snapshot(self.SEAT), before)
+
+    def test_bulk_replace_and_drop_keys(self):
+        self.add(self.SEAT, "bp-api has two replicas.", "fact", "--tag", "api")
+        self.ok("update", "--seat", self.SEAT, "--json", json.dumps([
+            {"id": "BPR-FCT-001", "_replace": "tags", "tags": ["port"]},
+            {"id": "BPR-FCT-002", "_drop": {"citations": ["doc:docs/x.md"], "tags": ["api"]},
+             "citations": [{"type": "pr", "ref": "#7"}]}]))
+        self.assertEqual(self.it()["tags"], ["port"])
+        two = self.it("BPR-FCT-002")
+        self.assertEqual(self.refs("BPR-FCT-002"), [("pr", "#7", None)])
+        self.assertNotIn("tags", two)
+
+    def test_new_values_are_deduplicated(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--replace", "tags", "--tag", "port", "--tag", "port")
+        self.assertEqual(self.it()["tags"], ["port"])
+
+    def test_supersede_by_refuses_list_edits(self):
+        self.add(self.SEAT, "bp-api listens on 9090.")
+        r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--by", "BPR-FCT-002", "--drop-tag", "api")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--by links an existing item", r.stderr)
+        r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--by", "BPR-FCT-002",
+                    "--json", json.dumps({"_drop": {"tags": ["api"]}, "tags": ["x"]}))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--by links an existing item", r.stderr)
+        self.assertEqual(self.by_id(self.SEAT)["BPR-FCT-001"]["status"], "active")
+
+    def test_supersede_refuses_drop_cite(self):
+        r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--statement", "x.",
+                    "--cite", "doc:d.md", "--drop-cite", "doc:docs/x.md")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("nothing to --drop-cite", r.stderr)
+
+    def test_drop_value_may_be_a_single_string(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--json", json.dumps({"_drop": {"tags": "api"}}))
+        self.assertNotIn("tags", self.it())
+
+    def test_repin_recipe_swaps_the_sha(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10",
+                "--cite", "code:src/api.py:10@eeeeeee")
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None), ("code", "src/api.py:10", "eeeeeee")])
+
+    def test_unset_then_add(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--unset", "tags", "--tag", "port")
+        self.assertEqual(self.it()["tags"], ["port"])
+
+    def test_supersede_keeps_inherited_tags_and_watch(self):
+        self.ok("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--statement", "bp-api listens on 9090.",
+                "--cite", "doc:docs/y.md", "--tag", "port", "--watch", "src/cfg.py")
+        new = self.it("BPR-FCT-002")
+        self.assertEqual(new["tags"], ["api", "port"])
+        self.assertEqual(new["watch_paths"], ["src/api.py", "src/cfg.py"])
+        self.ok("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-002", "--statement", "bp-api listens on 9091.",
+                "--cite", "doc:docs/y.md", "--drop-tag", "api", "--replace", "watch_paths", "--watch", "src/new.py")
+        newer = self.it("BPR-FCT-003")
+        self.assertEqual((newer["tags"], newer["watch_paths"]), (["port"], ["src/new.py"]))
 
 
 class Render(KnTest):
