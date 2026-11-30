@@ -58,6 +58,10 @@ daemon. They skip without it, or with `CLAUDE_TEAM_NO_LIVE_TESTS=1`:
 python3 -W error::ResourceWarning -m unittest discover -s tests
 ```
 
+The cmux view's exit check, with the human in a cmux terminal (about 10 minutes, one cmux restart, zero tokens):
+`python3 tests/m2_exit_check.py`, then `--after-restart`. The suite replays its checks against a fake cmux
+(`tests/test_m2_exit.py`).
+
 ## License
 
 MIT: see [LICENSE](LICENSE). `core/` is vendored from the same author's capsule-team (through pion; `core/UPSTREAM`)
