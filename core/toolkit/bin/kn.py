@@ -410,6 +410,94 @@ def find(items, iid):
     sys.exit(f"kn: no item '{iid}'")
 
 
+LIST_FIELDS = ("citations", "tags", "watch_paths")
+DROP_FLAGS = {"citations": "--drop-cite", "tags": "--drop-tag", "watch_paths": "--drop-watch"}
+ADD_FLAGS = {"citations": "--cite", "tags": "--tag", "watch_paths": "--watch"}
+
+
+def _cite_obj(c):
+    return parse_cite(c) if isinstance(c, str) else c
+
+
+def _drop_match(field, want, have):
+    """A dropped citation matches on type and ref, and on sha only when the drop names one."""
+    if field != "citations":
+        return want == have
+    if not isinstance(have, dict):
+        return False
+    return (want.get("type"), want.get("ref")) == (have.get("type"), have.get("ref")) \
+        and (not want.get("sha") or want.get("sha") == have.get("sha"))
+
+
+def edit_item(it, patch, unset=(), replace=(), drop=None):
+    """Apply one change to an item: unset fields, drop list entries, then set fields. List fields
+    (citations, tags, watch_paths) are added to, skipping entries already there, unless named in replace."""
+    iid = it.get("id", "new item")
+    for k in unset:
+        it.pop(k, None)
+    for field, wants in (drop or {}).items():
+        if field not in LIST_FIELDS:
+            sys.exit(f"kn: {iid}: cannot drop from '{field}' (list fields: {', '.join(LIST_FIELDS)})")
+        have = list(it.get(field) or [])
+        for w in wants:
+            w = _cite_obj(w) if field == "citations" else w
+            keep = [h for h in have if not _drop_match(field, w, h)]
+            if len(keep) == len(have):
+                sys.exit(f"kn: {iid}: {DROP_FLAGS[field]} {w!r} matches nothing in {field}")
+            have = keep
+        if have:
+            it[field] = have
+        else:
+            it.pop(field, None)
+    for field in replace:
+        if field not in LIST_FIELDS:
+            sys.exit(f"kn: {iid}: --replace takes one of {', '.join(LIST_FIELDS)}, not '{field}'")
+        if not patch.get(field):
+            sys.exit(f"kn: {iid}: --replace {field} needs new values ({ADD_FLAGS[field]}); "
+                     f"to clear it, use --unset {field}")
+    for k, v in patch.items():
+        if k in LIST_FIELDS and isinstance(v, list):
+            old = it.get(k) if k not in replace and isinstance(it.get(k), list) else []
+            merged = list(old)
+            for x in v:
+                if x not in merged:
+                    merged.append(x)
+            it[k] = merged
+        else:
+            it[k] = v
+    return it
+
+
+def _patch_keys(obj):
+    """Split a --json object into (fields, _unset, _replace, _drop)."""
+    unset, replace, drop = obj.pop("_unset", []), obj.pop("_replace", []), obj.pop("_drop", {})
+    if not isinstance(drop, dict):
+        sys.exit('kn: "_drop" must be an object like {"citations": ["type:ref[@sha]"], "tags": ["t"]}')
+    unset, replace = ([v] if isinstance(v, str) else list(v) for v in (unset, replace))
+    return obj, unset, replace, drop
+
+
+def change_from_args(a, unset=()):
+    """(fields, unset, replace, drop) from the flags plus a single --json object; list values from both add up."""
+    patch, unset, replace, drop = fields_from_args(a), list(unset), list(getattr(a, "replace", None) or []), arg_drops(a)
+    if a.json:
+        obj, u, r, d = _patch_keys(read_json_objs(a.json)[0])
+        for k, v in obj.items():
+            patch[k] = [*patch[k], *v] if k in LIST_FIELDS and isinstance(v, list) and k in patch else v
+        unset, replace = unset + u, replace + r
+        for f, v in d.items():
+            drop[f] = [*drop.get(f, []), *v]
+    return patch, unset, replace, drop
+
+
+def arg_drops(a):
+    drop = {}
+    for field, attr in (("citations", "drop_cite"), ("tags", "drop_tag"), ("watch_paths", "drop_watch")):
+        if getattr(a, attr, None):
+            drop[field] = getattr(a, attr)
+    return drop
+
+
 # ---------- write commands ----------
 def cmd_add(a):
     kp, ap, _ = paths(a.seat)
@@ -455,15 +543,11 @@ def cmd_update(a):
     kp, ap, _ = paths(a.seat)
     items, archive = load(kp), load(ap)
     if a.id:
-        it = find(items, a.id)
-        it.update(fields_from_args(a))
-        if a.json:
-            it.update(read_json_objs(a.json)[0])
-        for k in a.unset or []:
-            it.pop(k, None)
+        edit_item(find(items, a.id), *change_from_args(a, a.unset or []))
         done = [a.id]
     else:
-        # bulk: --json objects each carry "id"; "_unset": [fields] removes fields
+        # bulk: --json objects each carry "id"; "_unset": [fields], "_replace": [list fields] and
+        # "_drop": {list field: [entries]} work as --unset, --replace and --drop-* do
         if not a.json:
             sys.exit("kn: update needs --id, or --json objects that each carry an id")
         done = []
@@ -471,10 +555,7 @@ def cmd_update(a):
             iid = obj.pop("id", None)
             if not iid:
                 sys.exit(f"kn: bulk update object without id: {obj!r}")
-            it = find(items, iid)
-            for k in obj.pop("_unset", []):
-                it.pop(k, None)
-            it.update(obj)
+            edit_item(find(items, iid), *_patch_keys(obj))
             done.append(iid)
     check_or_die(a.seat, items, archive)
     dump(kp, items)
@@ -488,13 +569,13 @@ def cmd_supersede(a):
     items, archive = load(kp), load(ap)
     old = find(items, a.id)
     if a.by:
+        if a.replace or arg_drops(a):
+            sys.exit("kn: --by links an existing item; change its lists with `kn.py update` instead")
         new = find(items, a.by)
     else:
         new = {k: v for k, v in old.items()
                if k in ("kind", "tier", "tags", "watch_paths", "volatility", "rederive")}
-        new.update(fields_from_args(a))
-        if a.json:
-            new.update(read_json_objs(a.json)[0])
+        edit_item(new, *change_from_args(a))
         new["status"] = "active"
         new.setdefault("id", next_id(a.seat, new["kind"], items, archive))
         items.append(new)
@@ -766,6 +847,17 @@ def item_opts(p):
     p.add_argument("--no-render", action="store_true")
 
 
+def list_edit_opts(p):
+    """update and supersede add --cite/--tag/--watch to the item's lists; these change them on purpose."""
+    p.add_argument("--replace", action="append", choices=LIST_FIELDS, metavar="FIELD",
+                   help="this field's new values (--cite/--tag/--watch) replace its list instead of adding to it; "
+                        "one of " + ", ".join(LIST_FIELDS))
+    p.add_argument("--drop-cite", action="append", metavar="TYPE:REF[@SHA]",
+                   help="remove matching citations (type and ref; sha too when given); repeatable")
+    p.add_argument("--drop-tag", action="append", metavar="TAG", help="remove a tag; repeatable")
+    p.add_argument("--drop-watch", action="append", metavar="GLOB", help="remove a watch path; repeatable")
+
+
 WRITERS = {"add", "update", "supersede", "retire", "archive", "render", "import-md"}
 
 
@@ -887,14 +979,16 @@ def main():
     p = sub.add_parser("add", help="add item(s); id auto-assigned unless given")
     p.add_argument("--seat", required=True); item_opts(p); p.set_defaults(fn=cmd_add)
 
-    p = sub.add_parser("update", help="change fields on one item")
+    p = sub.add_parser("update", help="change fields on one item (--cite/--tag/--watch add to its lists)")
     p.add_argument("--seat", required=True)
     p.add_argument("--id", help="omit for bulk: --json objects each carry id (and optional _unset)")
-    p.add_argument("--unset", action="append", metavar="FIELD"); item_opts(p); p.set_defaults(fn=cmd_update)
+    p.add_argument("--unset", action="append", metavar="FIELD"); item_opts(p); list_edit_opts(p)
+    p.set_defaults(fn=cmd_update)
 
     p = sub.add_parser("supersede", help="replace an item with a new one, or link it --by an existing one")
     p.add_argument("--seat", required=True); p.add_argument("--id", required=True)
-    p.add_argument("--by", help="existing replacement id"); item_opts(p); p.set_defaults(fn=cmd_supersede)
+    p.add_argument("--by", help="existing replacement id"); item_opts(p); list_edit_opts(p)
+    p.set_defaults(fn=cmd_supersede)
 
     p = sub.add_parser("retire", help="retire an item")
     p.add_argument("--seat", required=True); p.add_argument("--id", required=True)

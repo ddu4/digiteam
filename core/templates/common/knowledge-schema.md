@@ -65,7 +65,12 @@ Seat prefixes: {{seat_prefixes}} (from `team.toml`; unknown seats fall back to i
 - New fact: `kn.py add --seat S --kind K --statement "..." --cite code:path:line@sha --confidence verified --verified-sha sha [--watch 'glob'] [--tag t] [--tier reference] [--due YYYY-MM-DD]`
 - Bulk: `kn.py add --seat S --json @items.jsonl`. In a batch, `"_ref": "x"` on one object and
   `"supersedes": "@x"` on a later one marks the first superseded.
-- Bulk update: `kn.py update --seat S --json @patch.jsonl` (each object has `id`; `"_unset": [fields]`).
+- Add evidence: `kn.py update --seat S --id X --cite code:path:line@sha [--tag t] [--watch 'glob']` adds to
+  the item's citations, tags and watch_paths (entries already there are skipped); so do list fields in `--json`.
+- Change a list on purpose: `--drop-cite type:ref[@sha]` (no sha: every sha of that ref), `--drop-tag t`,
+  `--drop-watch glob`, or `--replace citations|tags|watch_paths` with the new values. Same on `supersede`.
+- Bulk update: `kn.py update --seat S --json @patch.jsonl` (each object has `id`; `"_unset": [fields]`,
+  `"_replace": [list fields]`, `"_drop": {"citations": ["type:ref[@sha]"], "tags": [...]}`).
 - Budget check: `kn.py render --seat S --dry-run`.
 - Correction: `kn.py supersede --seat S --id OLD --statement "..." --cite ...` (or `--by NEW`).
 - No longer true: `kn.py retire --seat S --id X --reason "..."`.
