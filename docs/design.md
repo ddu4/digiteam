@@ -1,6 +1,6 @@
 # digiteam: `/team` on Claude Code + cmux — design
 
-Status: implemented as plugin 0.2.0 (M0–M4 done, §10; every decision in §13 is in the code). Draft 4 (2026-11-28): the M0 spike results and the human's E1, RT1, plugin-name, role-card, gateway-mode and compaction decisions (decisions 8–13), after draft 3 (2026-11-27): core vendored from pion (§8), seat suggestion as a core feature (§8.1), the
+Status: implemented as plugin 0.2.0 (M0–M4 done, §10; §13 names the code behind each decision, and what is policy or still pending). Draft 4 (2026-11-28): the M0 spike results and the human's E1, RT1, plugin-name, role-card, gateway-mode and compaction decisions (decisions 8–13), after draft 3 (2026-11-27): core vendored from pion (§8), seat suggestion as a core feature (§8.1), the
 build team (§14), approved seat-interface changes in §5–§10 and §12 (decision 7). Inputs:
 [`research/claude-code.md`](research/claude-code.md) (Claude Code 2.1.252 → docs at 2.1.332),
 [`research/cmux.md`](research/cmux.md) (cmux 0.64.22 → 0.65.2),
@@ -431,7 +431,7 @@ read-only):
 **3. Where.** `scripts/seatmap.py` (the map and the clustering; `create propose` uses it for a folder that isn't
 in repo mode), `commands/team.md` (the proposal step, between preflight and the draft), and the team-builder
 canvas and wizard (they show `why`; the canvas's "Use these seats" fills the members). §14 and pion's §14 are
-the worked examples; their maps are the test fixture (pion matches exactly; digiteam lacks only `cmux`,
+the worked examples; their maps are the test fixture (`core/tests/fixtures/seatmap/`, still named `claude-team.json`; pion matches exactly; digiteam lacks only `cmux`,
 whose code is two modules inside `lib/claude_team`).
 
 ## 9. Repository layout
@@ -492,28 +492,28 @@ All six passed on Claude Code 2.1.332; results in [`research/spikes.md`](researc
 
 ## 13. Decisions
 
-Every decision is implemented in plugin 0.2.0; "Implemented in" names the code.
+"Implemented in" names the code in plugin 0.2.0. Parts that are policy (followed by the members, not enforced in code) or still pending upstream are marked.
 
 | # | Decision | Status | Implemented in |
 |---|---|---|---|
-| 1 | Members are Claude Code bg jobs; cmux is a view (`claude attach`), not the host | decided; implemented (M1) | `lib/claude_team/lifecycle.py` `staff`, `_launch_new` (`claude --bg`); `launcher.py` `Claude.attach_argv` |
+| 1 | Members are Claude Code bg jobs; cmux is a view (`claude attach`), not the host | decided; implemented (M1) | `lib/claude_team/lifecycle.py` `staff`, `_launch_new`; `launcher.py` `LaunchSpec.argv` (`claude --bg`), `Claude.attach_argv` |
 | 2 | Transport is native `SendMessage` + a wake-on-send hook; no plugin mailbox | decided; implemented (M1) | `hooks/hooks.json`; `lib/claude_team/hooks.py` `pre_send` → `lifecycle.py` `wake` |
 | 3 | Core: copy pion's core, add `host = "claude"`; upstream later (human) | decided 2026-11-27; vendored (the upstream PR is not yet made) | `core/UPSTREAM`; `core/toolkit/bin/hostdata.py` `HOSTS` |
 | 4 | No Claude cloud features (human) | decided 2026-11-27 | `lib/claude_team/lifecycle.py` `launch_settings` (`disableClaudeAiConnectors`, deny `mcp__claude_ai_*`) |
 | 5 | Repository: public as `ddu4/digiteam`; the development history is in the private `ddu4/digiteam-private` (human) | decided 2026-11-29 | `.claude-plugin/plugin.json` `repository`; `README.md` "Install" |
-| 6 | Seat suggestion is a core feature shared with pion and capsule-team (§8.1) (human) | decided 2026-11-27 | `core/scripts/seatmap.py`; `core/scripts/team_cli.py` `create map` |
-| 7 | Seat interfaces (human): only `team.py` writes `team.local.json`, recorded ids are hints (§5); `.team/bin/team` is a shim to the plugin (§7.1); wake on send except after `team down`, denials say "NOT delivered" (§7.2); `team watch` reads `team status --json` (§7.6); `{{staff}}` takes `--assignment` (§8); minimum Claude Code 2.1.332 (§12) | decided 2026-11-27 | `lib/claude_team/core.py` `record_staff`; `bin/team`; `lifecycle.py` `wake`; `cmux.py` `fetch_status`; `cli.py` `staff --assignment`; `launcher.py` `MIN_VERSION` |
+| 6 | Seat suggestion is a core feature shared with pion and capsule-team (§8.1) (human) | decided 2026-11-27; in core, upstream pending | `core/scripts/seatmap.py`; `core/scripts/team_cli.py` `create map` |
+| 7 | Seat interfaces (human): only `team.py` writes `team.local.json`, recorded ids are hints (§5); `.team/bin/team` is a shim to the plugin (§7.1); wake on send except after `team down`, denials say "NOT delivered" (§7.2); `team watch` reads `team status --json` (§7.6); `{{staff}}` takes `--assignment` (§8); minimum Claude Code 2.1.332 (§12) | decided 2026-11-27 | `lib/claude_team/core.py` `record_staff`; the shim `core/toolkit/claude/team` (written to `.team/bin/team`) execs `bin/team`; `lifecycle.py` `wake`; `cmux.py` `fetch_status`; `cli.py` `staff --assignment`; `launcher.py` `MIN_VERSION` |
 | 8 | Env allow-list (human, E1): every plugin `claude` call starts from an allow-list plus `[claude] env_pass`; the daemon check refuses on terminal-control names and warns on secret-shaped ones (§7.4) | decided 2026-11-28 | `lib/claude_team/envguard.py` `claude_env`; `lifecycle.py` `daemon_check` |
 | 9 | Revive (human, RT1): a removed member comes back only through an explicit, guarded `team up <m> --revive` (§7.5) | decided 2026-11-28 | `lib/claude_team/lifecycle.py` `_revive` |
 | 10 | Plugin name `digiteam` (human): `claude-team` is a reserved plugin name; the `team` CLI keeps its name (the repo was renamed, decision 5) (§6, §9) | decided 2026-11-28 | `.claude-plugin/plugin.json` `name`; `lib/claude_team/config.py` `plugin_name` |
 | 11 | Role rules travel in the card (human, D1): role agents are frontmatter only; `roles/` plus the card go in through `--append-system-prompt` (§6, §9) | decided 2026-11-28 | `agents/*.md`; `lib/claude_team/lifecycle.py` `role_rules` |
 | 12 | A team behind a gateway sets `[claude] permission_mode` (human, D2): otherwise `staff`/`up`/`--revive` refuse and `doctor` fails; the launch pre-allows the team's own tools (§6) | decided 2026-11-28 | `lib/claude_team/lifecycle.py` `gateway_mode_problem`, `launch_settings` |
-| 13 | Compaction before reseat (human): `[claude] autocompact`, and `team compact` (M4) on idle, warm seats; reseat a cold large seat, after a card/role/model/plugin change, or after 3 compactions. The supervisor runs `team compact` without asking; a reseat still needs the human (§7.5) | decided 2026-11-28 | `lib/claude_team/config.py` `parse_autocompact`; `lifecycle.py` `compact`, `reseat` |
+| 13 | Compaction before reseat (human): `[claude] autocompact`, and `team compact` (M4) on idle, warm seats; reseat a cold large seat, after a card/role/model/plugin change, or after 3 compactions. The supervisor runs `team compact` without asking; a reseat still needs the human (§7.5) | decided 2026-11-28; the reseat triggers and who compacts are policy, not enforced in code | `lib/claude_team/config.py` `parse_autocompact`; `lifecycle.py` `compact` (warm only unless `--cold`), `reseat` (`--yes`) |
 
 ## 14. Team for the build
 
 Formed with capsule-team 0.4.0 in the Copilot app, in a local checkout of this repo; the supervisor ran in that
-live checkout. Since M3 the team runs on digiteam itself (`host = "claude"`, every member a background session). The
+live checkout. Since 2026-11-29 (after 0.2.0) the team runs on digiteam itself (`host = "claude"`, every member a background session). The
 split applies §8.1 by hand, so it doubles as that feature's first fixture (sizes are bytes / 4; the table is the
 split as formed):
 
