@@ -364,6 +364,26 @@ class ListFields(KnTest):
         r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--by", "BPR-FCT-002", "--drop-tag", "api")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("--by links an existing item", r.stderr)
+        r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--by", "BPR-FCT-002",
+                    "--json", json.dumps({"_drop": {"tags": ["api"]}, "tags": ["x"]}))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--by links an existing item", r.stderr)
+        self.assertEqual(self.by_id(self.SEAT)["BPR-FCT-001"]["status"], "active")
+
+    def test_supersede_refuses_drop_cite(self):
+        r = self.kn("supersede", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--statement", "x.",
+                    "--cite", "doc:d.md", "--drop-cite", "doc:docs/x.md")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("nothing to --drop-cite", r.stderr)
+
+    def test_drop_value_may_be_a_single_string(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--json", json.dumps({"_drop": {"tags": "api"}}))
+        self.assertNotIn("tags", self.it())
+
+    def test_repin_recipe_swaps_the_sha(self):
+        self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--drop-cite", "code:src/api.py:10",
+                "--cite", "code:src/api.py:10@eeeeeee")
+        self.assertEqual(self.refs(), [("doc", "docs/x.md", None), ("code", "src/api.py:10", "eeeeeee")])
 
     def test_unset_then_add(self):
         self.ok("update", "--seat", self.SEAT, "--id", "BPR-FCT-001", "--unset", "tags", "--tag", "port")

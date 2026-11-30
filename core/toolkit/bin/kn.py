@@ -474,6 +474,7 @@ def _patch_keys(obj):
     if not isinstance(drop, dict):
         sys.exit('kn: "_drop" must be an object like {"citations": ["type:ref[@sha]"], "tags": ["t"]}')
     unset, replace = ([v] if isinstance(v, str) else list(v) for v in (unset, replace))
+    drop = {f: [v] if isinstance(v, (str, dict)) else list(v) for f, v in drop.items()}
     return obj, unset, replace, drop
 
 
@@ -569,9 +570,12 @@ def cmd_supersede(a):
     items, archive = load(kp), load(ap)
     old = find(items, a.id)
     if a.by:
-        if a.replace or arg_drops(a):
-            sys.exit("kn: --by links an existing item; change its lists with `kn.py update` instead")
+        if a.replace or arg_drops(a) or a.json:
+            sys.exit("kn: --by links an existing item; change it with `kn.py update` instead (no --json, --replace or --drop-*)")
         new = find(items, a.by)
+    elif a.drop_cite:
+        sys.exit("kn: supersede starts the new item with no citations, so there is nothing to --drop-cite; "
+                 "give its citations with --cite")
     else:
         new = {k: v for k, v in old.items()
                if k in ("kind", "tier", "tags", "watch_paths", "volatility", "rederive")}
