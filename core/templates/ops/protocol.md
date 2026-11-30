@@ -30,10 +30,9 @@ target · maintenance = scheduled work with a due date · incident = triage, rea
 + <= 10 findings · fyi = no reply. Depth: `quick` (default) or `verified` (every claim cited).
 
 ## Rules
-1. **Approval gates by artifact owner** (ref "Safety"): read-only by default. Every prod or cloud
-   mutation needs the human's explicit approval for that command, that time (`Approval needed:` block;
-   log `approved: <who, when>` in the work file). Posts on outside PRs need the human; team draft PRs
-   follow rule 8. Never approve or merge a PR.
+1. **Approval gates by artifact owner** (ref "Safety"): read-only by default. Every prod or cloud mutation needs
+   the human's explicit approval for that command, that time (`Approval needed:` block; log `approved: <who, when>`
+   in the work file). Posts on outside PRs need the human; team draft PRs follow rule 8. Never approve or merge a PR.
 2. **No secret values anywhere in the team**: names, URNs, vault names and expiry dates only.
 3. **Search first** (`Searched: / Existing:`); **read before asking** (the other seat's card + knowledge).
 4. **Outcomes, not tasks**: only verified outcomes are logged (ref "Outcomes").
@@ -45,3 +44,4 @@ target · maintenance = scheduled work with a due date · incident = triage, rea
 8. Design answers go to the reviewer (quick) before the human. Team draft PRs: direct review loop (ref "Review").
 9. {{#copilot}}**Key seats by session id** (`team.local.json`), never by name{{/copilot}}{{#pi}}**Address members by name** (`{{send}}(to: …)`; ids live in `team.local.json`); seat ↔ seat needs the supervisor's `team_grant`{{/pi}}{{#claude}}**Address members by name** (from `{{status}}`; never build one); a send denied "NOT delivered" was lost: report it, don't retry{{/claude}}. PR work only in `team.py worktree A-<id>`; `gh pr create --draft` there, never {{#copilot}}`create_pull_request`, never {{/copilot}}a PR branch in the session's own checkout{{#copilot}} (the app renames the session to the PR title){{/copilot}}.
 10. Incidents: no cause write-up or broadcast before a concrete repro; keep a hypothesis ledger.
+11. Never search `/`, `~` or `$HOME` recursively; stay in your card's paths and `.team/` (ref "Code changes").

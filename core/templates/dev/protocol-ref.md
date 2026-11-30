@@ -17,6 +17,8 @@ Core rules are in `protocol.md`. Read only the section you need.
 - For each item: `team.py open incident ...` when it is an incident, `team.py assign ...` for the board
   row, then route to the owning seat (`team.toml` repos). Unclear owner: `consult` the likeliest seats
   in parallel, quick.
+- **Facts in briefs**: check toolkit facts against the team's own `.team/bin/` and the seat's card (what the
+  seat may run where) before putting them in an envelope; take sizes from a fresh `team.py context`.
 - **Direct intake**: the human may hand work straight to a seat. The seat sends the supervisor an `fyi`
   with a link; the supervisor adds the board row.
 
@@ -30,6 +32,13 @@ Core rules are in `protocol.md`. Read only the section you need.
 - **Before each handoff**: fetch and update. Rebase if unpushed; once a PR exists, merge
   `origin/<default>` (never force-push). Re-run the cheapest health check; report `base: <sha>`.
   {{#copilot}}Run the code-review agent on{{/copilot}}{{#pi}}Review{{/pi}}{{#claude}}Run a code-review subagent on{{/claude}} your own diff; fix or note findings. Conflicts: `needs_input` with files.
+- **Stacked PRs**: after the base PR merges, run `gh pr edit <n> --base <default>`, merge `origin/<default>`
+  and confirm MERGEABLE before reporting; the supervisor lists a stacked PR for the human only after that.
+- **Queued assignments**: when several assignments are queued for you, start the next one right after each
+  handoff, without waiting for a go.
+- **Search scope**: never search `/`, `~` or `$HOME` recursively (`find`, `bfs`, `grep -r`, `rg`, `fd`). Use the
+  paths in your card, your repo paths and `.team/`.{{#claude}} A daemon started from cmux makes macOS ask for privacy
+  access (Photos, Music, App Data) "for cmux".{{/claude}}
 - **Capability inventory**: whenever you update your branch, refresh `kind: capability` items and run
   `kn.py stale --seat <seat> --repo <worktree>`.
 
