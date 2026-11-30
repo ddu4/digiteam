@@ -198,7 +198,7 @@ core's candidates); none → exit 4.
 | `compact <member> [--focus T] [--timeout S] [--cold]` | §7.5: an idle, warm member only (`--cold` overrides), under its lock: `claude stop`, then `claude --bg --resume <session_id> "/compact [team prompt: compact] [focus]"` with no other flags; waits for the `compact_boundary` (exit 5 after `--timeout`, default 600 s); the supervisor runs it without asking |
 | `reseat <seat> [--yes --assignment A-<nnn>]` | §7.5: without `--yes`, the plan; with it, the reseat |
 | `view` / `watch` | §7.6; must run in a cmux terminal |
-| `doctor` | versions, daemon env, provider, permission mode, trust, claude.ai connectors, `cleanupPeriodDays`, the install (Claude's `plugin list`, the plugin's files, the shim's resolver), names, orphans |
+| `doctor` | versions, daemon env, provider, permission mode, trust, claude.ai connectors, privacy (§7.4), `cleanupPeriodDays`, the install (Claude's `plugin list`, the plugin's files, the shim's resolver), names, orphans |
 
 Python 3.11+ stdlib, like core. The `bin/` on the plugin's Bash PATH points at the same code.
 
@@ -220,6 +220,15 @@ Python 3.11+ stdlib, like core. The `bin/` on the plugin's Bash PATH points at t
 - **`PostToolUse` on `SendMessage`.** Append to `.team/run/mail.jsonl` with the returned `msg_id`.
 - **`SessionStart`** (members only, matched by session name): add the roster and open assignments as context;
   check the process env for terminal-control names and warn the human if any are present.
+- **`PreToolUse` on `Bash`** (inside a team root only): deny a recursive search (`find`, `bfs`, `fd`, `rg`,
+  `grep -r`, `du`, `ls -R`) whose folder resolves to `/`, the home folder or a folder above it, or one of macOS's
+  privacy-protected home folders (`Desktop`, `Documents`, `Downloads`, `Pictures`, `Music`, `Movies`, `Library` and
+  its `Containers`, `Group Containers`, `Mobile Documents`; case-insensitive), and
+  name the allowed paths: the context root, its `.team/`, the worktree root and the card's repo paths (protocol
+  rule 12; why in §7.4). A search with no folder is checked against the cwd, after any `cd` (scoped to its
+  subshell); a glob counts as the folder it lists (`du -sh ~/*` is the home folder); wrappers (`sudo`, `timeout`,
+  `xargs`, `env`, …) and `sh -c` scripts are looked through; heredoc bodies and comments are skipped; `find -maxdepth
+  0|1` passes. A folder inside the repo or a worktree passes. It costs about 80 ms per Bash call.
 - Later, in the same `PreToolUse` hook: protocol rule 7 (seat ↔ seat only in an open review/contract pair).
 
 The receiving side needs nothing: delivery, wake and sender attribution are native. Inbound peer messages are
@@ -254,6 +263,13 @@ are missing). The watcher reads `team status --json` (§7.6).
   - `doctor` lists the dropped and passed **names**, never values.
 - The same check reports the provider the daemon (so every seat) will use (`CLAUDE_CODE_USE_BEDROCK`, …) and
   compares it with `[claude] provider_check`.
+- **macOS privacy blames cmux.** macOS privacy (TCC) charges a process to the app it was started from, through
+  any detach: a claude daemon first started from a cmux terminal (even with the env stripped) makes every seat count
+  as "a program running within cmux". A seat that walks the disk or the home folder then makes macOS ask for
+  Photos, Music and App Data access "for cmux" (seen once, from `find / -name …`; the human denied it). So seats
+  never search `/`, `~` or `$HOME` recursively (the role rules, and the `Bash` hook of §7.2), and `doctor`'s
+  `privacy` check warns when it runs in a cmux terminal with no daemon running, since the next team command there
+  starts one. Deny such prompts: no seat needs them.
 
 ### 7.5 Compaction and reseat
 

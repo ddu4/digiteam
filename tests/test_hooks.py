@@ -192,6 +192,175 @@ class Robustness(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
 
+HOME = "/Users/u"
+REPO_DIR = "/Users/u/src/proj"
+
+
+def found(command, cwd=REPO_DIR, home=HOME):
+    return hooks.broad_searches(command, cwd, home)
+
+
+class SearchScope(unittest.TestCase):
+    """Protocol rule 12: no recursive search of /, ~ or $HOME. A daemon started from cmux makes macOS ask for
+    privacy access (Photos, Music, App Data) "for cmux" when a seat walks the whole disk or the home folder."""
+
+    DENIED = [
+        'find / -name "knowledge.jsonl" -path "*runtime*" -not -path "*/digiteam/.team/*"',
+        "find / -name x 2>/dev/null",
+        "bfs / -name x",
+        "find ~ -name x",
+        "find ~/ -name x",
+        "find $HOME -name x",
+        'find "${HOME}" -type f',
+        "find /Users -name x",
+        "find /Users/u -name x",
+        "find /Users/u/src/.. -name x",
+        "find -L / -name x",
+        "find /tmp / -name x",
+        "find ~/Library -name x",
+        "find ~/Pictures -name x",
+        "fd knowledge /",
+        "fd -H x ~",
+        "rg foo ~",
+        "rg -t py foo /",
+        "rg -e foo $HOME",
+        "rg --files /",
+        "grep -r foo /",
+        "grep -rn foo ~",
+        "grep -R foo $HOME",
+        "grep --recursive foo /",
+        "grep -d recurse foo ~",
+        "egrep -rl foo ~",
+        "du -sh ~",
+        "du -sh /",
+        "ls -R /",
+        "ls -laR ~",
+        "cd / && find . -name x",
+        "cd ~; rg foo",
+        "sudo find / -name x",
+        "time find / -name x",
+        "FOO=1 find / -name x",
+        "bash -c 'find / -name x'",
+        "echo start\nfind / -name x",
+        "ls | find / -name x",
+        "find / -name 'unbalanced",
+        "# find logs\nfind / -name x",
+        "echo hi # x\nrg foo ~",
+        "du -sh ~/*",
+        "find ~/* -name x",
+        "find /* -name x",
+        "timeout 30 find / -name x",
+        "timeout -s KILL 30 find / -name x",
+        'bash -lc "find / -name x"',
+        "sudo -u root find / -name x",
+        "xargs grep -r foo ~",
+        "xargs -n 1 grep -r foo /",
+        "find ~/desktop -name x",
+        "find ~/Library/Containers -name x",
+        "nice -n 5 du -sh ~",
+    ]
+    ALLOWED = [
+        "find ./x -name y",
+        "find . -name y",
+        "find lib -name '*.py'",
+        "rg foo .team/",
+        "rg foo",
+        "rg -l / lib",
+        "rg --files",
+        "find /Users/u/src/proj/lib -name '*.py'",
+        "find ~/src/proj -name x",
+        "find /tmp -name x",
+        'find "$TMPDIR" -name x',
+        "grep foo /etc/hosts",
+        "grep -d skip foo ~/.zshrc",
+        "grep -r foo lib/",
+        "grep -r ~ lib/",
+        "grep -n foo ~/.zshrc",
+        "ls -la /",
+        "ls ~",
+        "ls -R lib",
+        "du -sh .",
+        "du -sh ~/src/proj",
+        "echo find /",
+        "git grep foo",
+        "cat /etc/hosts | grep -r foo .",
+        "cd lib && find . -name x",
+        "cat > a.sh <<'EOF'\nfind \"$HOME\" -name '*.log'\nls -R /\nEOF",
+        "cat <<EOF > a.txt\nrg foo ~\nEOF\nrg foo lib",
+        "(cd / && ls); rg foo",
+        "find / -maxdepth 1 -name x",
+        "du -sh ~/src/*",
+        "du -sh *",
+        "echo a#b ~",
+        "rg foo 2>/dev/null",
+        "ls ~/*",
+        "",
+    ]
+
+    def test_the_bad_forms_are_found(self):
+        for c in self.DENIED:
+            with self.subTest(c):
+                self.assertTrue(found(c), c)
+
+    def test_in_repo_forms_pass(self):
+        for c in self.ALLOWED:
+            with self.subTest(c):
+                self.assertEqual(found(c), [], c)
+
+    def test_a_search_with_no_path_searches_the_cwd(self):
+        self.assertTrue(found("rg foo", cwd=HOME))
+        self.assertTrue(found("find . -name x", cwd="/"))
+        self.assertTrue(found("grep -r foo", cwd=HOME))
+        self.assertTrue(found("du -sh", cwd=HOME))
+        self.assertTrue(found("du -sh *", cwd=HOME))
+        self.assertTrue(found("rg foo 2>/dev/null", cwd=HOME))
+        self.assertEqual(found("rg foo", cwd=REPO_DIR), [])
+
+    def test_the_finding_names_the_tool_and_the_path(self):
+        self.assertEqual(found("find / -name x"), [("find", "/")])
+        self.assertEqual(found("rg foo ~"), [("rg", HOME)])
+
+
+def bash(command, cwd=None):
+    return {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}}
+
+
+class PreSearch(unittest.TestCase):
+    def run_hook(self, inp, env):
+        out = io.StringIO()
+        self.assertEqual(hooks.run("pre-search", io.StringIO(json.dumps(inp)), out, env=env), 0)
+        return json.loads(out.getvalue()) if out.getvalue().strip() else None
+
+    def test_inside_a_team_a_broad_search_is_denied_with_the_allowed_paths(self):
+        with TempDir() as d:
+            root = make_team_root(d / "ctx")
+            env = {"CLAUDE_PROJECT_DIR": str(root), "HOME": str(d)}
+            out = self.run_hook(bash("find / -name knowledge.jsonl", cwd=str(root)), env)
+            o = out["hookSpecificOutput"]
+            self.assertEqual((o["hookEventName"], o["permissionDecision"]), ("PreToolUse", "deny"))
+            reason = o["permissionDecisionReason"]
+            self.assertIn("`find /`", reason)
+            self.assertIn(str(root), reason)
+            self.assertIn(".team/", reason)
+            self.assertIn("privacy", reason)
+            self.assertIsNone(self.run_hook(bash("rg foo .team/", cwd=str(root)), env))
+            self.assertIsNone(self.run_hook(bash(f"find {root}/lib -name x", cwd=str(root)), env))
+            self.assertIsNone(self.run_hook({**bash("find / -name x"), "tool_name": "Read"}, env))
+
+    def test_the_worktree_root_is_named_too(self):
+        with TempDir() as d:
+            root = make_team_root(d / "ctx")
+            toml = root / ".team" / "team.toml"
+            toml.write_text(toml.read_text().replace('host = "claude"', f'host = "claude"\nworktree_root = "{d}/wt"'))
+            env = {"CLAUDE_PROJECT_DIR": str(root), "HOME": str(d)}
+            reason = self.run_hook(bash("rg foo ~", cwd=str(root)), env)["hookSpecificOutput"]["permissionDecisionReason"]
+            self.assertIn(f"{d}/wt", reason)
+
+    def test_outside_a_team_it_says_nothing(self):
+        with TempDir() as d:
+            self.assertIsNone(self.run_hook(bash("find / -name x", cwd=str(d)), {"HOME": str(d)}))
+
+
 OLD_PYTHON = "/usr/bin/python3"
 
 
@@ -246,10 +415,18 @@ class PluginFiles(unittest.TestCase):
         doc = json.loads((REPO / "hooks" / "hooks.json").read_text())["hooks"]
         cmds = {ev: [h["command"] for g in groups for h in g["hooks"]] for ev, groups in doc.items()}
         self.assertEqual(cmds, {
-            "PreToolUse": ['"${CLAUDE_PLUGIN_ROOT}/bin/team" hook pre-send'],
+            "PreToolUse": ['"${CLAUDE_PLUGIN_ROOT}/bin/team" hook pre-send',
+                           '"${CLAUDE_PLUGIN_ROOT}/bin/team" hook pre-search'],
             "PostToolUse": ['"${CLAUDE_PLUGIN_ROOT}/bin/team" hook post-send'],
             "SessionStart": ['"${CLAUDE_PLUGIN_ROOT}/bin/team" hook session-start']})
-        self.assertEqual({g.get("matcher") for ev in ("PreToolUse", "PostToolUse") for g in doc[ev]}, {"SendMessage"})
+        self.assertEqual([g.get("matcher") for g in doc["PreToolUse"]], ["SendMessage", "Bash"])
+        self.assertEqual([g.get("matcher") for g in doc["PostToolUse"]], ["SendMessage"])
+
+    def test_every_card_carries_the_search_rule(self):
+        text = (REPO / "roles" / "common.md").read_text()
+        self.assertIn("recursively", text)
+        for word in ("`/`", "`~`", "`$HOME`", ".team/"):
+            self.assertIn(word, text)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 {
-  "description": "digiteam: wake a stopped team member before a SendMessage (or deny it with \"NOT delivered\"), log team mail, and give members their roster at session start.",
+  "description": "digiteam: wake a stopped team member before a SendMessage (or deny it with \"NOT delivered\"), log team mail, give members their roster at session start, and refuse Bash searches of the whole disk or home folder inside a team.",
   "hooks": {
     "PreToolUse": [
-      {"matcher": "SendMessage", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook pre-send", "timeout": 90}]}
+      {"matcher": "SendMessage", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook pre-send", "timeout": 90}]},
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook pre-search", "timeout": 20}]}
     ],
     "PostToolUse": [
       {"matcher": "SendMessage", "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/team\" hook post-send", "timeout": 20}]}

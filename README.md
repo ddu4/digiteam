@@ -43,7 +43,7 @@ Layout:
 - `bin/team`: the CLI. A team's `.team/bin/team` is a shim to it.
 - `commands/team.md`: `/team`.
 - `hooks/hooks.json`: the hooks. A send to a stopped member wakes it first; mail is logged; members get their
-  roster at session start.
+  roster at session start; inside a team, a Bash search of the whole disk or home folder is refused.
 - `agents/`: the role agents. Their bodies stay empty, because a non-empty body would replace Claude Code's default
   system prompt.
 - `roles/`: the role rules, which go into each member's card.

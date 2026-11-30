@@ -397,6 +397,21 @@ class StatusAndDoctor(unittest.TestCase):
             w = World(d, state={"version": "2.1.300", "rows": []})
             self.assertEqual(lifecycle.doctor(w.ctx)[0]["level"], "fail")
 
+    def test_doctor_says_when_a_daemon_started_here_would_count_as_cmux_for_macos_privacy(self):
+        with TempDir() as d:
+            w = World(d)
+            w.staffed()
+            w.edit(lambda st: st.update(daemon_pid=None))
+            with mock.patch.dict(os.environ, {"CMUX_SOCKET_PATH": "/tmp/cmux.sock"}):
+                c = next(c for c in lifecycle.doctor(w.ctx) if c["check"] == "privacy")
+            self.assertEqual(c["level"], "warn")
+            for word in ("cmux", "Photos", "deny"):
+                self.assertIn(word, c["detail"])
+            env = {k: v for k, v in os.environ.items() if not k.startswith("CMUX_")}
+            with mock.patch.dict(os.environ, env, clear=True):
+                c = next(c for c in lifecycle.doctor(w.ctx) if c["check"] == "privacy")
+            self.assertEqual(c["level"], "ok")
+
 
 def stop(w, job):
     w.edit(lambda st: w_row(st, job).update(pid=None, status=None, state="done"))
