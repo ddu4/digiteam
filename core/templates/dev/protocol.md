@@ -34,12 +34,12 @@ Depth: `quick` = knowledge files + cards (default). `verified` = file:line or PR
 2. **Search first**: design questions and `verified` answers start with `Searched: / Existing:`.
 3. **Read before asking**: read the other seat's card and knowledge.md before consulting it.
 4. **Outcomes, not tasks**: only verified outcomes are logged (ref "Outcomes").
-5. Draft PRs on `team/A-<id>` (public repo: `team/<slug>`, A-ids only in `.team/`) from a fresh default branch; merge, never force-push.
+5. Draft PRs on `team/A-<id>` (public repo: `team/<slug>`, A-ids only in `.team/`) from a fresh default branch; merge, never force-push (ref "Branch freshness").
 6. Outputs go to `out/A-<id>-<slug>.md`; knowledge only through `bin/kn.py` (ref "Knowledge").
 7. Seat-to-seat only in named pairs, 2 rounds each: seat ↔ seat for a contract question; owning seat ↔
    reviewer for a team draft PR. Everything else goes through the supervisor. Blocked: `needs_input`.
 8. Design answers go to the reviewer (quick) before the human. Team draft PRs: direct review loop (ref "Review").
 9. {{#copilot}}**Key seats by session id** (`team.local.json`), never by name{{/copilot}}{{#pi}}**Address members by name** (`{{send}}(to: …)`; ids live in `team.local.json`); seat ↔ seat needs the supervisor's `team_grant`{{/pi}}{{#claude}}**Address members by name** (from `{{status}}`; never build one); a send denied "NOT delivered" was lost: report it, don't retry{{/claude}}. PR work only in `team.py worktree A-<id>`; `gh pr create --draft` there, never {{#copilot}}`create_pull_request`, never {{/copilot}}a PR branch in the session's own checkout{{#copilot}} (the app renames the session to the PR title){{/copilot}}.
 10. Incidents: no cause write-up or broadcast before a concrete repro; keep a hypothesis ledger.
-11. **Shared files**: propose `team.toml`, `protocol*.md`, `contracts/` edits to the supervisor; reports list edits outside `owns`.
+11. **Shared files**: propose `team.toml`, `protocol*.md`, `contracts/` edits to the supervisor; never write them. Reports list edits outside `owns`.
 12. Never search `/`, `~` or `$HOME` recursively; stay in your card's paths and `.team/` (ref "Code changes").

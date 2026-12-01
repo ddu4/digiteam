@@ -1861,10 +1861,12 @@ def cmd_worktree(a):
     checkout has, so that checkout never switches to a team/ branch."""
     slug = getattr(a, "branch", None)
     if slug is not None:
-        if re.search(r"(?<![a-z0-9])a-\d{3,}(?![0-9])", slug, re.I):
+        if re.search(r"a[-_.]*\d{3}", slug, re.I):  # fails closed: `data-123` is refused too
             die(f"--branch: '{slug}' carries an assignment id; a public branch name describes the change instead")
-        if not BRANCH_SLUG_RE.fullmatch(slug):
-            die(f"--branch: '{slug}' must be lowercase letters, digits, '.', '_' or '-' (e.g. login-fix)")
+        if (not BRANCH_SLUG_RE.fullmatch(slug) or ".." in slug or slug.endswith((".", ".lock"))
+                or git("check-ref-format", "--branch", slug)[0]):
+            die(f"--branch: '{slug}' must be lowercase letters, digits, '.', '_' or '-', and a valid git branch "
+                "(no '..', no trailing '.' or '.lock'; e.g. login-fix)")
     seat = a.seat or get_row(BOARD, "Assignments", a.id).get("seat", "")
     if seat not in seats():
         die(f"{a.id}: seat '{seat}' is not in team.toml; pass --seat")

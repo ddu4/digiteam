@@ -194,6 +194,7 @@ class Local(Base):
                     # shared files and public-repo branches: a protocol rule on dev; ops' protocol is full, so its ref
                     shared = "**Shared files**: propose `team.toml`, `protocol*.md`"
                     self.assertIn(shared, proto if profile == "dev" else ref)
+                    self.assertIn("never write them", proto if profile == "dev" else ref)
                     self.assertIn("`--branch <slug>`", ref)
                     if profile == "dev":
                         self.assertIn("(public repo: `team/<slug>`, A-ids only in `.team/`)", proto)

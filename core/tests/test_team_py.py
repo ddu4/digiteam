@@ -286,6 +286,10 @@ class Worktree(TeamTest):
         self.fails("--branch: 'Bad Slug'", "worktree", aid3, "--branch", "Bad Slug")
         self.fails("carries an assignment id", "worktree", aid3, "--branch", f"fix-{aid3.lower()}")
         self.fails("carries an assignment id", "worktree", aid3, "--branch", f"{aid3}-fix")
+        for slug in ("fixa-912", "a912", "a_912", "a.912", "a--912"):  # every spelling of an id fails closed
+            self.fails("carries an assignment id", "worktree", aid3, "--branch", slug)
+        for slug in ("foo..bar", "foo.lock", "foo."):  # not valid git branch names
+            self.fails("a valid git branch", "worktree", aid3, "--branch", slug)
         r = self.ok("worktree", aid3, "--branch", "login-fix")
         p3 = r.stdout.strip()
         self.assertEqual(p3, str(base / "wt" / "helpbot" / f"svc-{aid3}"))  # the local folder keeps the A-id
