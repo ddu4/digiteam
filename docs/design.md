@@ -228,7 +228,10 @@ Python 3.11+ stdlib, like core. The `bin/` on the plugin's Bash PATH points at t
   rule 12; why in §7.4). A search with no folder is checked against the cwd, after any `cd` (scoped to its
   subshell); a glob counts as the folder it lists (`du -sh ~/*` is the home folder); wrappers (`sudo`, `timeout`,
   `xargs`, `env`, …) and `sh -c` scripts are looked through; heredoc bodies and comments are skipped; `find -maxdepth
-  0|1` passes. A folder inside the repo or a worktree passes. It costs about 80 ms per Bash call.
+  0|1` and `tree -L 1` pass; `cd -`, `pushd`/`popd`, `~user`, `eval` and a heredoc fed to a shell are followed. A
+  folder inside the repo or a worktree passes. What can't be known passes too: `$(…)`, backticks, other variables,
+  and paths `xargs` reads on stdin. It costs about 70 ms per Bash call and fails open (an internal error or its 20 s
+  timeout lets the command run): a guardrail against mistakes, not a security boundary.
 - Later, in the same `PreToolUse` hook: protocol rule 7 (seat ↔ seat only in an open review/contract pair).
 
 The receiving side needs nothing: delivery, wake and sender attribution are native. Inbound peer messages are

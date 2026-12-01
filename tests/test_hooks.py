@@ -258,6 +258,15 @@ class SearchScope(unittest.TestCase):
         "find ~/desktop -name x",
         "find ~/Library/Containers -name x",
         "nice -n 5 du -sh ~",
+        "bash <<EOF\nfind / -name x\nEOF",
+        "sh <<'X'\nrg foo ~\nX",
+        "cat <<EOF | bash\nfind / -name x\nEOF",
+        "pushd / && find .",
+        "grep -r ' #x' ~",
+        "rg a#b ~",
+        "tree /",
+        "tree ~",
+        "eval 'find / -name x'",
     ]
     ALLOWED = [
         "find ./x -name y",
@@ -294,6 +303,11 @@ class SearchScope(unittest.TestCase):
         "echo a#b ~",
         "rg foo 2>/dev/null",
         "ls ~/*",
+        "cd /tmp; cd -; find .",
+        "pushd /tmp && popd && find .",
+        "tree -L 1 /",
+        "tree lib",
+        "cat <<EOF > notes.md\nfind / -name x\nEOF",
         "",
     ]
 
@@ -315,6 +329,13 @@ class SearchScope(unittest.TestCase):
         self.assertTrue(found("du -sh *", cwd=HOME))
         self.assertTrue(found("rg foo 2>/dev/null", cwd=HOME))
         self.assertEqual(found("rg foo", cwd=REPO_DIR), [])
+
+    def test_tilde_user_is_that_users_home(self):
+        import pwd
+        me = pwd.getpwuid(os.getuid())
+        self.assertEqual(hooks.broad_searches(f"find ~{me.pw_name} -name x", REPO_DIR, me.pw_dir),
+                         [("find", os.path.normpath(me.pw_dir))])
+        self.assertEqual(found("find ~no-such-user-x -name y"), [])  # unknowable: let it run
 
     def test_the_finding_names_the_tool_and_the_path(self):
         self.assertEqual(found("find / -name x"), [("find", "/")])

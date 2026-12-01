@@ -15,6 +15,7 @@ member. The root never comes from a team environment variable (runtime--core §2
 """
 import json
 import os
+import pwd
 import re
 import shlex
 import tomllib
@@ -225,6 +226,7 @@ VALUE_OPTS = {
              "--exclude-dir", "--color", "--colour", "--label", "--binary-files", "--devices", "--directories"},
     "du": {"-d", "-B", "-t", "--max-depth", "--block-size", "--threshold", "--exclude", "--time-style"},
     "ls": set(),
+    "tree": {"-L", "-P", "-I", "-o", "-H", "-T", "--filelimit", "--timefmt", "--charset", "--sort"},
 }
 PATTERN_OPTS = {"rg": {"-e", "-f", "--regexp", "--file"}, "grep": {"-e", "-f", "--regexp", "--file"}}
 PATH_OPTS = {"fd": {"--search-path", "--base-directory"}}
@@ -232,22 +234,41 @@ GREPS = {"grep", "egrep", "fgrep", "rgrep", "ggrep"}
 
 
 HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
-COMMENT_RE = re.compile(r"(^|[\s;&|()])#.*$")
 GLOB = set("*?[")
 
 
+def _uncomment(line):
+    """The line up to a `#` that starts a word outside quotes (`a#b` and `' #x'` are words, not comments)."""
+    quote, prev = None, " "
+    for i, c in enumerate(line):
+        if quote:
+            if c == quote:
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif c == "#" and (prev.isspace() or prev in ";&|()"):
+            return line[:i]
+        prev = c
+    return line
+
+
 def _lines(command):
-    """The command's lines without heredoc bodies (data, not commands) and without `#` comments."""
-    out, end = [], None
+    """The command's lines without `#` comments and without heredoc bodies, which are data unless a shell reads
+    them (`bash <<EOF`, `cat <<EOF | sh`)."""
+    out, end, keep = [], None, False
     for line in (command or "").splitlines():
         if end is not None:
             if line.strip() == end:
                 end = None
+            elif keep:
+                out.append(_uncomment(line))
             continue
+        line = _uncomment(line)
         m = HEREDOC_RE.search(line)
         if m:
             end = m.group(2)
-        out.append(COMMENT_RE.sub(r"\1", line))
+            keep = any(os.path.basename(w) in SHELLS for w in line.replace("|", " | ").split())
+        out.append(line)
     return out
 
 
@@ -294,7 +315,13 @@ def _resolve(word, cwd, home):
     """The folder a path word names; for a glob, the folder it lists (`~/*` → the home folder). None when a
     variable or `~user` makes it unknowable."""
     word = _expand(word, home)
-    if "$" in word or "`" in word or word.startswith("~"):
+    if word.startswith("~"):
+        user, _, rest = word[1:].partition("/")
+        try:
+            word = pwd.getpwnam(user).pw_dir + ("/" + rest if rest else "")
+        except (KeyError, ValueError):
+            return None
+    if "$" in word or "`" in word:
         return None
     if GLOB & set(word):
         parts = word.split("/")
@@ -394,6 +421,8 @@ def _search_paths(tool, args):
                   for i, a in enumerate(args))
         if not rec:
             return []
+    if key == "tree" and any(a in ("-L", "--level") and args[i + 1:i + 2] in (["0"], ["1"]) for i, a in enumerate(args)):
+        return []  # one level: a listing, not a walk
     if key == "ls":
         if not any(a == "--recursive" or (a.startswith("-") and not a.startswith("--") and "R" in a[1:]) for a in args):
             return []
@@ -428,12 +457,12 @@ def _search_paths(tool, args):
     return paths or None
 
 
-SEARCHERS = {"find", "bfs", "fd", "fdfind", "rg", "du", "ls", *GREPS}
+SEARCHERS = {"find", "bfs", "fd", "fdfind", "rg", "du", "ls", "tree", *GREPS}
 
 
 def broad_searches(command, cwd, home):
     """[(tool, folder)] for each recursive search in a Bash command that walks a broad folder (see is_broad)."""
-    found, cwd, stack = [], cwd or "/", []
+    found, cwd, stack, prev, dirs = [], cwd or "/", [], None, []
     for seg in _segments(_words(command or "")):
         if seg == "(":
             stack.append(cwd)
@@ -445,9 +474,20 @@ def broad_searches(command, cwd, home):
         if not seg:
             continue
         tool = os.path.basename(seg[0])
-        if tool == "cd":
-            target = next((a for a in seg[1:] if not a.startswith("-")), "~")
-            cwd = _resolve(target, cwd, home) or cwd
+        if tool in ("cd", "pushd", "popd"):
+            target = next((a for a in seg[1:] if a == "-" or not a.startswith("-")), None)
+            if tool == "popd":
+                new = dirs.pop() if dirs else cwd
+            elif target == "-":
+                new = prev or cwd
+            else:
+                new = _resolve(target or "~", cwd, home) or cwd
+            if tool == "pushd":
+                dirs.append(cwd)
+            prev, cwd = cwd, new
+            continue
+        if tool == "eval":
+            found += broad_searches(" ".join(seg[1:]), cwd, home)
             continue
         if tool in SHELLS:
             script = _shell_script(seg)
