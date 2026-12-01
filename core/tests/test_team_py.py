@@ -279,6 +279,21 @@ class Worktree(TeamTest):
         g(base / "svc", "worktree", "remove", path)
         self.fails("already exists outside the expected worktree", "worktree", aid)
         self.assertFalse((other_root / "helpbot" / f"svc-{aid}").exists())
+        # a public repo: `--branch <slug>` names the branch team/<slug>, so no A-id reaches it
+        self.set_local(paths={"repo_paths": {"helpbot": {"svc": str(base / "svc")}}, "worktree_root": str(base / "wt")})
+        g(base / "svc", "remote", "set-url", "origin", str(base / "origin.git"))
+        aid3 = self.ok("assign", "--type", "task", "--seat", "helpbot", "--summary", "Public").stdout.strip()
+        self.fails("--branch: 'Bad Slug'", "worktree", aid3, "--branch", "Bad Slug")
+        self.fails("carries an assignment id", "worktree", aid3, "--branch", f"fix-{aid3.lower()}")
+        self.fails("carries an assignment id", "worktree", aid3, "--branch", f"{aid3}-fix")
+        r = self.ok("worktree", aid3, "--branch", "login-fix")
+        p3 = r.stdout.strip()
+        self.assertEqual(p3, str(base / "wt" / "helpbot" / f"svc-{aid3}"))  # the local folder keeps the A-id
+        self.assertEqual(g(p3, "rev-parse", "--abbrev-ref", "HEAD"), "team/login-fix")
+        self.assertIn("branch team/login-fix", r.stderr)
+        self.assertEqual(self.ok("worktree", aid3, "--branch", "login-fix").stdout.strip(), p3)  # again: same folder
+        self.assertEqual(self.ok("worktree", aid3).stdout.strip(), p3)  # without --branch: its team/ branch is fine
+        self.fails("is not on team/other", "worktree", aid3, "--branch", "other")
 
 
 class Context(TeamTest):

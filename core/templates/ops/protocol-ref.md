@@ -103,9 +103,13 @@ incident. The supervisor books it with the human (`team.py assign --type task --
    that worked). Every surprise becomes a `gotcha` with a citation. Report gaps to the supervisor.
 
 ## Code changes (service seats)
-- Worktree: `python3 .team/bin/team.py worktree <A-id> [--repo R]` (fetches, creates
+- Worktree: `python3 .team/bin/team.py worktree <A-id> [--repo R] [--branch <slug>]` (fetches, creates
   `<worktree_root>/<seat>/<repo>-<A-id>` on `team/<A-id>` from `origin/<default>`, prints the path). PR work
   only there; never change the main checkout's branch or check out a PR branch in the session's checkout.
+- **Public repo**: pass `--branch <slug>` (the branch is `team/<slug>`); A-ids, `.team/` and home paths stay out of
+  the branch, commits and PR text.
+- **Shared files**: propose `team.toml`, `protocol*.md` and `contracts/` edits to the supervisor; never write them.
+  Reports list every edit outside your own `owns`.
 - Draft PRs only. Before handoff: merge `origin/<default>` (never force-push), run the repo's cheapest
   health check and {{#copilot}}the code-review agent on{{/copilot}}{{#pi}}a review of{{/pi}}{{#claude}}a code-review subagent on{{/claude}} your own diff. Remove the worktree after merge.
 - **Stacked PRs**: after the base PR merges, run `gh pr edit <n> --base <default>`, merge `origin/<default>`
