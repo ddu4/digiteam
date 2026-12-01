@@ -368,7 +368,7 @@ def cmd_draft_write(a):
     p = draft_path(folder)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     if PF.git_state(folder)["is_repo"]:
-        PF.ignore_team(folder, d["team"].get("sharing", "personal"))
+        PF.ignore_team(folder, d["team"].get("sharing", "personal"), HD.host(d))
     tmp = p + ".tmp"
     with open(tmp, "w") as f:
         f.write(D.draft_toml(d))
