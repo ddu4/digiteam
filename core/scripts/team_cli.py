@@ -418,6 +418,9 @@ def cmd_apply(a):
         lines.append(f"pi paths: {', '.join(f'{k} = {v}' for k, v in pi_paths.items())}")
     for c in rep.get("checks", []):
         lines.append(f"{'ok' if c['ok'] else 'FAIL'}: {c['cmd']}: {' / '.join(c['out'])}")
+    if rep.get("owners") is not None:  # from the applied team.toml: the closing summary reports these
+        lines += [f"owns ({n}): {', '.join(o) or '-'}" for n, o in rep["owners"].items()]
+    lines.append(f"contracts: {', '.join(rep['contracts'])}" if rep.get("contracts") else "contracts: none")
     if rep.get("onboarding_assignment"):
         lines.append(f"supervisor onboarding assignment: {rep['onboarding_assignment']}")
     lines += [f"warn: {w}" for w in rep["warnings"]]

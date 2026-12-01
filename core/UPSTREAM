@@ -4,6 +4,8 @@
 # list fields (citations, tags, watch_paths) instead of replacing them, with --replace and --drop-*.
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 11 (no recursive search of /, ~ or $HOME).
+# Draft [[contract]] (the seat proposal's contracts) -> contracts/<a>--<b>.md stubs; apply reports owners and
+# contracts from the applied team.toml and contracts/.
 source_repo = ddu4/pion
 source_path = core
 source_commit = 3a2a6d03f57ed906da39254d89693d99aaab3605

@@ -164,6 +164,10 @@ def normalize(draft):
     if t["name"] and not t.get("ops_prefix"):
         t["ops_prefix"] = f"{t['name']}-ops-"
     d.setdefault("harvest", {})
+    d["contract"] = [{"seats": [str(x).strip() for x in c.get("seats") or []],
+                      "shared_commits": int(c.get("shared_commits") or 0),
+                      "hints": [str(h) for h in c.get("hints") or []]}
+                     for c in d.get("contract") or [] if isinstance(c, dict)]
     seats = d.setdefault("seat", [])
     taken = {s["prefix"] for s in seats if s.get("prefix")}
     for s in seats:
@@ -293,6 +297,7 @@ def validate(draft):
         warns.append("dev profile without an ops seat: incidents go to the repo seats")
     if not any(s.get("staffing") == "active" for s in seats):
         warns.append("no active seat: the supervisor will have nobody to staff right away")
+    warns += contract_checks(draft)
     pe, pw = pi_checks(draft)
     return errs + pe, warns + pw
 
@@ -313,6 +318,27 @@ def _bad_repo(r):
     """Not a plain relative path inside the context root (absolute, `..`, unnormalized or a control character)."""
     return (not isinstance(r, str) or not r or os.path.isabs(r) or os.path.normpath(r) != r
             or r.split(os.sep)[0] == ".." or _control(r))
+
+
+def contract_stubs(draft):
+    """The draft's contracts (seatmap's proposal: two seats that change together) whose seats are both in the
+    draft, as [(file name, contract)]."""
+    names = {x.get("name") for x in draft.get("seat") or []}
+    return [(f"{c['seats'][0]}--{c['seats'][1]}.md", c) for c in draft.get("contract") or []
+            if len(c["seats"]) == 2 and len(set(c["seats"])) == 2 and set(c["seats"]) <= names]
+
+
+def contract_checks(draft):
+    names = {x.get("name") for x in draft.get("seat") or []}
+    warns = []
+    for c in draft.get("contract") or []:
+        missing = [x for x in c["seats"] if x not in names]
+        if len(c["seats"]) != 2 or len(set(c["seats"])) != 2:
+            warns.append(f"contract {' / '.join(c['seats']) or '(no seats)'}: needs two different seats; no stub is written")
+        elif missing:
+            warns.append(f"contract {' / '.join(c['seats'])}: {', '.join(missing)} is not a seat in the draft; "
+                         "no stub is written")
+    return warns
 
 
 def pi_checks(draft):
@@ -454,7 +480,8 @@ def draft_toml(draft):
     """The draft itself as TOML (what the canvas Create button writes)."""
     d = json.loads(json.dumps(draft))
     doc = {"team": d.get("team", {}), "harvest": d.get("harvest", {}),
-           **({"pi": d["pi"]} if isinstance(d.get("pi"), dict) else {}), "seat": d.get("seat", [])}
+           **({"pi": d["pi"]} if isinstance(d.get("pi"), dict) else {}), "seat": d.get("seat", []),
+           **({"contract": d["contract"]} if d.get("contract") else {})}
     return ("# Team draft from /team create. Personal: holds session and project ids; never commit it.\n"
             "# Apply with: /team create (the agent runs `team_cli.py create apply --folder <folder>`).\n\n"
             + dumps(doc))

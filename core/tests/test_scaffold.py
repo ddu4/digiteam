@@ -585,6 +585,55 @@ class LocalInSharedRepo(Base):
         self.assertEqual(sorted(git(self.dir, "diff", "--cached", "--name-only").splitlines()), ["other.txt", "wip.txt"])
 
 
+class ClosingSummary(Base):
+    """What /team create's closing summary reads: apply's `owners` come from the team.toml on disk after apply (a
+    kept, hand-edited one wins over the draft), and the proposal's contracts become `contracts/` stubs."""
+
+    def draft(self):
+        d = dev_draft(self.dir, git_init=True, sharing="local")
+        d["contract"] = [{"seats": ["api", "web"], "shared_commits": 7, "hints": ["`--json`", "schema.json"]},
+                         {"seats": ["api", "gone"], "shared_commits": 1}]
+        return d
+
+    def test_contract_stubs_from_the_proposal(self):
+        n = D.normalize(self.draft())
+        errs, warns = D.validate(n)
+        self.assertEqual(errs, [])
+        self.assertIn("contract api / gone: gone is not a seat in the draft; no stub is written", warns)
+        rep = S.apply(n)
+        stub = self.read("contracts", "api--web.md")
+        for want in ("api", "web", "7 shared commit(s)", "`--json`, schema.json", "<provider>--<consumer>.md"):
+            self.assertIn(want, stub)
+        self.assertFalse(os.path.exists(self.team("contracts", "api--gone.md")))
+        self.assertEqual(rep["contracts"], ["api--web.md"])
+        with open(self.team("contracts", "api--web.md"), "w") as f:
+            f.write("# edited\n")
+        S.apply(n)
+        self.assertEqual(self.read("contracts", "api--web.md"), "# edited\n")  # kept, as every team file
+        self.assertIn("[[contract]]", D.draft_toml(n))
+        self.assertEqual(tomllib.loads(D.draft_toml(n))["contract"][0]["seats"], ["api", "web"])
+
+    def test_owners_come_from_the_applied_team_toml(self):
+        n = D.normalize(self.draft())
+        rep = S.apply(n)
+        self.assertIn(".team/seats/api/**", rep["owners"]["api"])
+        toml = self.read("team.toml").replace('owns = [".team/seats/web/**", ".team/cards/web.md"]',
+                                              'owns = ["docs/**", "*.md"]', 1)
+        self.assertIn('owns = ["docs/**", "*.md"]', toml)
+        with open(self.team("team.toml"), "w") as f:
+            f.write(toml)
+        rep = S.apply(n)  # the draft has no owns for web; the kept team.toml does
+        self.assertIn("team.toml", rep["kept"])
+        self.assertEqual(rep["owners"]["web"], ["docs/**", "*.md"])
+        dry = S.apply(n, dry_run=True)
+        self.assertEqual(dry["owners"]["web"], ["docs/**", "*.md"])
+        with open(self.team("team.toml"), "a") as f:
+            f.write("not toml [\n")
+        rep = S.apply(n, run_tools=False)
+        self.assertIsNone(rep["owners"])  # never the draft's owners in place of a broken team.toml
+        self.assertTrue(any("owners are unknown" in w for w in rep["warnings"]))
+
+
 class Personal(Base):
     def test_ops_team_in_a_shared_repo_stays_out_of_git(self):
         git(self.dir, "init", "-q")
