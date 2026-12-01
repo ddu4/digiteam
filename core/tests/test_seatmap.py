@@ -90,7 +90,7 @@ def one_map(**over):
                    {"path": "web", "kind": "code", "code_tokens": 20_000, "test_tokens": 0, "tokens": 20_000},
                    {"path": "tests", "kind": "tests", "code_tokens": 0, "test_tokens": 9_000, "tokens": 9_000}],
          "docs": [], "external": {"checkouts": {}, "systems": {}, "uses": {}},
-         "coupling": {"commits": 20, "per_area": {"api": 10, "web": 8, "tests": 6},
+         "coupling": {"commits": 120, "per_area": {"api": 10, "web": 8, "tests": 6},
                       "pairs": [{"a": "api", "b": "web", "both": 2, "either": 16, "coupling": 0.12},
                                 {"a": "api", "b": "tests", "both": 5, "either": 11, "coupling": 0.45}],
                       "sets": [["api", "tests"]] * 5 + [["api", "web"]] * 2}}
@@ -144,6 +144,29 @@ class Rules(unittest.TestCase):
             web = next(s for s in r["seats"] if s["name"] == "web")  # its docs name web: web reads them
             self.assertEqual(web["knowledge"][0]["path"], "docs/research/ext-api.md")
             self.assertTrue(any(w.startswith("ext (") and "is read here" in w for w in web["why"]), web["why"])
+
+    def test_few_commits_make_coupling_unknown_and_split_by_size_and_docs(self):
+        """A repo with under FEW_COMMITS commits (a squashed import: one commit touches everything) gives no coupling
+        evidence: areas split by size, a small area joins by parent, then docs, then the smallest seat."""
+        m = one_map(docs=[{"path": "docs/web.md", "tokens": 2_000, "headings": [], "names": {"bin": 2, "web": 4}}])
+        m["areas"].append({"path": "bin", "kind": "code", "code_tokens": 500, "test_tokens": 0, "tokens": 500})
+        m["coupling"] = {"commits": 1, "per_area": {"api": 1, "web": 1, "tests": 1, "bin": 1},
+                         "pairs": [{"a": x, "b": y, "both": 1, "either": 1, "coupling": 1.0}
+                                   for x, y in (("api", "web"), ("api", "tests"), ("bin", "web"), ("api", "bin"))],
+                         "sets": [["api", "bin", "tests", "web"]]}
+        r = M.propose(m)
+        self.assertEqual(code_seats(r), {"api": ["api"], "web": ["bin", "tests", "web"]})
+        web = next(s for s in r["seats"] if s["name"] == "web")  # bin (docs/web.md names it and web) has no why line: < 1k
+        self.assertIn("tests joins: coupling unknown, the smallest seat", web["why"])
+        for st in r["seats"]:
+            if st.get("areas"):
+                self.assertIn("coupling unknown: 1 commit(s) of history (under 30); seats split by size and docs",
+                              st["why"])
+                self.assertFalse([w for w in st["why"] if w.startswith("changes together")])
+        self.assertIn("1 commit(s) of history: coupling unknown, seats split by size and docs", r["flags"])
+        self.assertEqual(r["contracts"], [])  # no shared-commit evidence; no design doc names both
+        m["coupling"]["commits"] = M.FEW_COMMITS  # enough history: shared commits decide again (a tie: the largest)
+        self.assertEqual(code_seats(M.propose(m)), {"api": ["api", "bin", "tests"], "web": ["web"]})
 
     def test_a_small_folder_is_one_seat_and_an_empty_one_only_profile_seats(self):
         m = one_map()
