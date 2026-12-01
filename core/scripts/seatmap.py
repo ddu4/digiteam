@@ -580,10 +580,10 @@ def propose(m, profile="dev", presenter=False, budget=None):
                 best = max(by_par, key=lambda i: (by_par[i], code(stands[i])))
                 why = f"part of {sorted(par)[0]}/"
             elif few and any(by_doc.values()):
-                best = max(by_doc, key=lambda i: (len(by_doc[i]), -code(stands[i])))
+                best = min(by_doc, key=lambda i: (-len(by_doc[i]), code(stands[i]), sorted(stands[i])))  # areas break ties
                 why = f"coupling unknown; a doc names both ({', '.join(by_doc[best][:2])})"
             elif few:  # keep seats under the budget: the smallest takes it
-                best = min(range(len(stands)), key=lambda i: (code(stands[i]), i))
+                best = min(range(len(stands)), key=lambda i: (code(stands[i]), sorted(stands[i])))  # not area order
                 why = "coupling unknown, the smallest seat"
             else:
                 best = max(range(len(stands)), key=lambda i: code(stands[i]))

@@ -126,6 +126,9 @@ class Rules(unittest.TestCase):
         self.assertEqual(code_seats(M.propose(m))["web"], ["web/app", "web/canvas"])
         m["coupling"]["per_area"]["web/canvas"] = 4  # its own history, and no coupling to web/app: a seat of its own
         self.assertEqual(code_seats(M.propose(m)), {"api": ["api", "tests"], "web": ["web/app"], "canvas": ["web/canvas"]})
+        m["coupling"].update(commits=1, per_area={"api": 1, "web/app": 1, "web/canvas": 1, "tests": 1})
+        seats = code_seats(M.propose(m))  # no history at all: it stands by size (tests joins the smallest seat)
+        self.assertEqual((seats["web"], seats["canvas"]), (["web/app"], ["tests", "web/canvas"]))
 
     def test_distinct_knowledge_needs_material_milestones_and_a_checkout(self):
         sy = {"docs": ["docs/research/ext-api.md"], "tokens": 12_000, "checkout": "~/src/ext", "milestones": ["M0", "M2"]}
@@ -165,6 +168,13 @@ class Rules(unittest.TestCase):
                 self.assertFalse([w for w in st["why"] if w.startswith("changes together")])
         self.assertIn("1 commit(s) of history: coupling unknown, seats split by size and docs", r["flags"])
         self.assertEqual(r["contracts"], [])  # no shared-commit evidence; no design doc names both
+        shuffled = copy.deepcopy(m)  # ties break on the seats' areas, not on the map's order
+        shuffled["areas"].reverse()
+        self.assertEqual(code_seats(M.propose(shuffled)), code_seats(r))
+        even = copy.deepcopy(m)  # web + bin (doc) = api = 30k when tests comes: the tie still picks the same seat
+        even["areas"][1]["code_tokens"] = even["areas"][1]["tokens"] = 29_500
+        picks = {json.dumps(code_seats(M.propose(x)), sort_keys=True) for x in (even, {**even, "areas": even["areas"][::-1]})}
+        self.assertEqual(len(picks), 1, picks)
         m["coupling"]["commits"] = M.FEW_COMMITS  # enough history: shared commits decide again (a tie: the largest)
         self.assertEqual(code_seats(M.propose(m)), {"api": ["api", "bin", "tests"], "web": ["web"]})
 
