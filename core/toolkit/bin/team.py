@@ -105,11 +105,16 @@ def seats():
 
 # ---------- owns ----------
 def _owns_re(pat):
-    """A repo-root-relative glob as a regex: `*` and `?` stay in one directory, `**` spans any depth, and a
-    trailing `/` (or `/**`) means everything under that folder."""
+    """A repo-root-relative glob as a regex: `*` and `?` stay in one directory, `**` spans any depth, a trailing
+    `/` (or `/**`) means everything under that folder, and a glob-free path also covers what is under it (`lib`
+    = `lib/`). A leading `./` is dropped (seatmap writes `./*` for the root's own files)."""
+    while pat.startswith("./"):
+        pat = pat[2:]
     pat = pat.lstrip("/")
     if pat.endswith("/"):
         pat += "**"
+    elif not any(c in pat for c in "*?"):
+        return re.compile(re.escape(pat) + r"(?:/.*)?\Z")
     out, i = "", 0
     while i < len(pat):
         if pat.startswith("**/", i):
@@ -127,10 +132,14 @@ def _owns_re(pat):
 
 def owns_match(path, patterns):
     """Whether `owns` covers a repo-root-relative path. `!pattern` takes paths back out; the last pattern that
-    matches decides (as in .gitignore), so `["lib/**", "!lib/cmux.py"]` owns lib/ except cmux.py."""
+    matches decides (as in .gitignore), so `["lib/**", "!lib/cmux.py"]` owns lib/ except cmux.py.
+    Unlike .gitignore: every pattern is anchored at the repo root (`*.md` is the root's files only; `**/*.md`
+    is any depth), `[ab]` and `\\!` are literal, and `**` inside a name (`foo**bar`) also crosses folders."""
     path = os.path.normpath(str(path)).replace(os.sep, "/").lstrip("/")
     owned = False
     for p in patterns or []:
+        if not isinstance(p, str):
+            continue  # `team.py check` reports it
         neg = p.startswith("!")
         body = p[1:] if neg else p
         if body and _owns_re(body).match(path):
@@ -145,7 +154,9 @@ def owners(path, all_seats=None):
 def owns_errors(name, patterns):
     errs, positive = [], False
     for p in patterns or []:
-        if not isinstance(p, str) or not p.strip("!"):
+        if not isinstance(p, str):
+            errs.append(f"seat {name}: owns entry {p!r} must be a string (a glob)")
+        elif not p.strip("!"):
             errs.append(f"seat {name}: owns '{p}' is empty")
         elif p.startswith("!") and not positive:
             errs.append(f"seat {name}: owns '{p}' comes before any pattern it could narrow (the last match wins)")
@@ -1910,24 +1921,27 @@ def cmd_sync(a):
 
 def cmd_owner(a):
     """Which seats own each path (`-` reads paths from stdin, e.g. `git diff --name-only origin/main | team.py
-    owner --seat core -`). With --seat: exit 1 listing the paths outside that seat's owns (rule: reports list them)."""
+    owner --seat core -`). With --seat: list the paths outside that seat's owns (reports list them).
+    Exit 0: done (with --seat: every path is inside); 1: with --seat, some path is outside; 2: usage error.
+    --json prints {path: [seats]}, or with --seat {"seat", "owners", "outside"}."""
     paths = [l.strip() for l in sys.stdin.read().splitlines() if l.strip()] if a.paths == ["-"] else a.paths
     ss = seats()
     if a.seat and a.seat not in ss:
-        die(f"unknown seat '{a.seat}' (team.toml)")
+        print(f"team: unknown seat '{a.seat}' (team.toml)", file=sys.stderr)
+        sys.exit(2)
     found = {p: owners(p, ss) for p in paths}
+    outside = [p for p in paths if not owns_match(p, ss[a.seat].get("owns"))] if a.seat else []
     if a.json:
-        print(json.dumps(found, indent=1))
+        print(json.dumps({"seat": a.seat, "owners": found, "outside": outside} if a.seat else found, indent=1))
     elif not a.seat:
         for p, o in found.items():
             print(f"{p}\t{', '.join(o) or '-'}")
-    if a.seat:
-        outside = [p for p in paths if not owns_match(p, ss[a.seat].get("owns"))]
-        if outside:
-            print(f"{len(outside)} path(s) outside {a.seat}'s owns:")
-            for p in outside:
-                print(f"  {p}\t{', '.join(found[p]) or '-'}")
-            sys.exit(1)
+    elif outside:
+        print(f"{len(outside)} path(s) outside {a.seat}'s owns:")
+        for p in outside:
+            print(f"  {p}\t{', '.join(found[p]) or '-'}")
+    if outside:
+        sys.exit(1)
 
 
 def cmd_worktree(a):
