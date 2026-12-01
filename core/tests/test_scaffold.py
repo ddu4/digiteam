@@ -167,6 +167,30 @@ class Local(Base):
         n = len(self.read("protocol.md").splitlines())
         self.assertLessEqual(n, 50, "a typical dev team's core protocol stays under the 50-line target")
 
+    def test_build_retro_rules_render_for_every_host_and_profile(self):
+        """Stacked PRs, queued assignments, search scope and facts in briefs reach new teams, host-neutral."""
+        for host in HOSTS:
+            for profile in ("dev", "ops"):
+                with self.subTest(host=host, profile=profile):
+                    folder = os.path.join(self.dir, f"retro-{host}-{profile}")
+                    os.makedirs(folder)
+                    team, kw = for_host(host, folder)
+                    d = (dev_draft if profile == "dev" else ops_draft)(folder, git_init=True, sharing="local", **team)
+                    rep = self.apply(d, **kw)
+                    self.assertTrue(all(c["ok"] for c in rep["checks"]), rep["checks"])
+                    with open(os.path.join(folder, ".team", "protocol.md")) as f:
+                        proto = f.read()
+                    with open(os.path.join(folder, ".team", "protocol-ref.md")) as f:
+                        ref = f.read()
+                    self.assertRegex(proto, r"\n\d+\. Never search `/`, `~` or `\$HOME` recursively")
+                    self.assertLessEqual(len(proto.splitlines()), 50)
+                    for want in ("- **Stacked PRs**: after the base PR merges, run `gh pr edit <n> --base <default>`",
+                                 "- **Queued assignments**: when several assignments are queued for you",
+                                 "- **Search scope**: never search `/`, `~` or `$HOME` recursively",
+                                 "- **Facts in briefs**: check toolkit facts against the team's own `.team/bin/`"):
+                        self.assertIn(want, ref)
+                    self.assertEqual("for cmux" in ref, host == "claude")  # the cmux privacy prompt is Claude's
+
     def test_every_kickoff_renders(self):
         self.apply(dev_draft(self.dir, git_init=True, sharing="local"))
         for who in ("supervisor", "api", "web", "old-batch", "reviewer", "ops", "keys"):

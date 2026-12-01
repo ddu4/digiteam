@@ -20,6 +20,8 @@ Core rules are in `protocol.md`. Read only the section you need.
 - For each item: `team.py open request|incident|maintenance --seat <owner> --title "..."`, a board row
   (`team.py assign`), and an envelope to the owning seat (`team.toml` service lines). Unclear owner:
   `consult` the likeliest seat, quick.
+- **Facts in briefs**: check toolkit facts against the team's own `.team/bin/` and the seat's card (what the
+  seat may run where) before putting them in an envelope; take sizes from a fresh `team.py context`.
 - **Direct intake**: the human may hand a request straight to a seat. The seat runs `team.py open ...`
   itself and sends the supervisor an `fyi` with the link; the supervisor adds the board row.
 
@@ -106,6 +108,13 @@ incident. The supervisor books it with the human (`team.py assign --type task --
   only there; never change the main checkout's branch or check out a PR branch in the session's checkout.
 - Draft PRs only. Before handoff: merge `origin/<default>` (never force-push), run the repo's cheapest
   health check and {{#copilot}}the code-review agent on{{/copilot}}{{#pi}}a review of{{/pi}}{{#claude}}a code-review subagent on{{/claude}} your own diff. Remove the worktree after merge.
+- **Stacked PRs**: after the base PR merges, run `gh pr edit <n> --base <default>`, merge `origin/<default>`
+  and confirm MERGEABLE before reporting; the supervisor lists a stacked PR for the human only after that.
+- **Queued assignments**: when several assignments are queued for you, start the next one right after each
+  handoff, without waiting for a go.
+- **Search scope**: never search `/`, `~` or `$HOME` recursively (`find`, `bfs`, `grep -r`, `rg`, `fd`). Use the
+  paths in your card, your repo paths and `.team/`.{{#claude}} A daemon started from cmux makes macOS ask for privacy
+  access (Photos, Music, App Data) "for cmux".{{/claude}}
 
 ## Knowledge (all seats)
 - `seats/<seat>/knowledge.jsonl` via `bin/kn.py`; read the rendered knowledge.md. Schema:
