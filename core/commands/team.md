@@ -147,7 +147,8 @@ Ask with ask_user, one question at a time:
    `why` line of each seat, and ask "Use these seats (Recommended)", "Change them", "Name my own". A proposed
    seat goes into the draft with its `name`, `role`, `repos`, `repo_paths`, `owns`, `entities` and `staffing`, and its
    `knowledge` docs are named in the review (step 3) so the human knows what each seat reads first. The proposal's
-   `contracts` go into the draft as `contract` (`seats`, `shared_commits`, `hints`); apply writes a stub for each.
+   `contracts` go into the draft as `contract` (`seats`, `shared_commits`, `hints`); the first apply writes a stub for
+   each in `contracts/`, and later runs (even `--force`) leave `contracts/` to the supervisor.
 3. For each member: `python3 "$TEAM" create suggest --seat-json '{"name": "<m>", "repos": ["<m>"]}'`.
    Offer the top matches as choices, plus "None". The chosen threads are harvested into that member. A
    thread goes to one member only.

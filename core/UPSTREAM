@@ -5,7 +5,7 @@
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 11 (no recursive search of /, ~ or $HOME).
 # Draft [[contract]] (the seat proposal's contracts) -> contracts/<a>--<b>.md stubs; apply reports owners and
-# contracts from the applied team.toml and contracts/.
+# contracts from the applied team.toml and contracts/. Not yet: the Copilot canvas doesn't save contracts in its draft.
 source_repo = ddu4/pion
 source_path = core
 source_commit = 3a2a6d03f57ed906da39254d89693d99aaab3605

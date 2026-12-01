@@ -180,8 +180,9 @@ def plan(draft, capsule_cli=None, pi_paths=None):
             out.append((f"seats/{s['name']}/.keep", "", None, 0o644))
     for d in ("cards", "out/harvest", "metrics"):
         out.append((f"{d}/.keep", "", None, 0o644))
-    for name, c in D.contract_stubs(draft):
-        out.append((f"contracts/{name}", contract_stub(c), None, 0o644))
+    if not os.path.exists(os.path.join(t["folder"], ".team", "team.toml")):  # a new team only: once there is a
+        for name, c in D.contract_stubs(draft):  # team, contracts/ is the supervisor's (renamed, deleted, edited)
+            out.append((f"contracts/{name}", contract_stub(c), None, 0o644))
     return out
 
 
@@ -197,12 +198,12 @@ def contract_stub(c):
             "- Open changes: none\n")
 
 
-def applied_owners(folder, draft):
-    """{seat: owns} from the team.toml on disk (what apply kept or wrote); from the draft only when there is none
-    yet (a first dry run). None when team.toml can't be read: `team.py check` reports why."""
+def applied_owners(folder, draft, from_draft=False):
+    """{seat: owns} from the team.toml on disk (what apply kept or wrote); from the draft when there is none yet
+    or a dry run with --force would replace it. None when team.toml can't be read: `team.py check` says why."""
     p = os.path.join(folder, ".team", "team.toml")
     try:
-        seats = (D.load(p) if os.path.exists(p) else D.loads(D.to_team_toml(draft))).get("seat") or []
+        seats = (D.load(p) if os.path.exists(p) and not from_draft else D.loads(D.to_team_toml(draft))).get("seat") or []
     except (OSError, ValueError):
         return None
     return {s["name"]: list(s.get("owns") or []) for s in seats if s.get("name")}
@@ -315,7 +316,7 @@ def apply(draft, force=False, dry_run=False, capsule_cli=None, run_tools=True, p
                 f.write(content)
             os.replace(tmp, dst)
         os.chmod(dst, mode)
-    rep["owners"] = applied_owners(folder, draft)  # the closing summary reports these, not the draft's
+    rep["owners"] = applied_owners(folder, draft, from_draft=dry_run and force)  # the summary reports these
     if rep["owners"] is None:
         rep["warnings"].append("team.toml can't be read, so owners are unknown: run `team.py check`")
     rep["contracts"] = contract_files(folder, draft, dry_run)

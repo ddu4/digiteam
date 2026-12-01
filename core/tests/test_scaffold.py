@@ -592,6 +592,7 @@ class ClosingSummary(Base):
     def draft(self):
         d = dev_draft(self.dir, git_init=True, sharing="local")
         d["contract"] = [{"seats": ["api", "web"], "shared_commits": 7, "hints": ["`--json`", "schema.json"]},
+                         {"seats": ["web", "api"], "shared_commits": 7},  # the same pair: one stub
                          {"seats": ["api", "gone"], "shared_commits": 1}]
         return d
 
@@ -610,6 +611,14 @@ class ClosingSummary(Base):
             f.write("# edited\n")
         S.apply(n)
         self.assertEqual(self.read("contracts", "api--web.md"), "# edited\n")  # kept, as every team file
+        S.apply(n, force=True, run_tools=False)
+        self.assertEqual(self.read("contracts", "api--web.md"), "# edited\n")  # --force leaves contracts/ alone
+        os.rename(self.team("contracts", "api--web.md"), self.team("contracts", "api--web-cli.md"))
+        S.apply(n, run_tools=False)  # renamed as the stub says: no second stub
+        self.assertFalse(os.path.exists(self.team("contracts", "api--web.md")))
+        os.remove(self.team("contracts", "api--web-cli.md"))
+        S.apply(n, run_tools=False)  # deleted: stays deleted
+        self.assertEqual(os.listdir(self.team("contracts")), ["README.md"])
         self.assertIn("[[contract]]", D.draft_toml(n))
         self.assertEqual(tomllib.loads(D.draft_toml(n))["contract"][0]["seats"], ["api", "web"])
 
@@ -627,6 +636,9 @@ class ClosingSummary(Base):
         self.assertEqual(rep["owners"]["web"], ["docs/**", "*.md"])
         dry = S.apply(n, dry_run=True)
         self.assertEqual(dry["owners"]["web"], ["docs/**", "*.md"])
+        dry = S.apply(n, dry_run=True, force=True)  # --force would replace team.toml: the draft's owners
+        self.assertIn("team.toml", dry["overwritten"])
+        self.assertEqual(dry["owners"]["web"], [".team/seats/web/**", ".team/cards/web.md"])
         with open(self.team("team.toml"), "a") as f:
             f.write("not toml [\n")
         rep = S.apply(n, run_tools=False)

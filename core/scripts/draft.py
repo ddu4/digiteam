@@ -324,8 +324,13 @@ def contract_stubs(draft):
     """The draft's contracts (seatmap's proposal: two seats that change together) whose seats are both in the
     draft, as [(file name, contract)]."""
     names = {x.get("name") for x in draft.get("seat") or []}
-    return [(f"{c['seats'][0]}--{c['seats'][1]}.md", c) for c in draft.get("contract") or []
-            if len(c["seats"]) == 2 and len(set(c["seats"])) == 2 and set(c["seats"]) <= names]
+    out, seen = [], set()
+    for c in draft.get("contract") or []:
+        pair = frozenset(c["seats"])
+        if len(c["seats"]) == 2 and len(pair) == 2 and pair <= names and pair not in seen:  # [a, b] = [b, a]
+            seen.add(pair)
+            out.append((f"{c['seats'][0]}--{c['seats'][1]}.md", c))
+    return out
 
 
 def contract_checks(draft):
