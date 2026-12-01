@@ -619,6 +619,7 @@ class ClosingSummary(Base):
         os.remove(self.team("contracts", "api--web-cli.md"))
         S.apply(n, run_tools=False)  # deleted: stays deleted
         self.assertEqual(os.listdir(self.team("contracts")), ["README.md"])
+        self.assertEqual(S.apply(n, dry_run=True)["contracts"], [])  # a dry run names no stub it won't write
         self.assertIn("[[contract]]", D.draft_toml(n))
         self.assertEqual(tomllib.loads(D.draft_toml(n))["contract"][0]["seats"], ["api", "web"])
 

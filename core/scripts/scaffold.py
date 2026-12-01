@@ -212,7 +212,7 @@ def applied_owners(folder, draft, from_draft=False):
 def contract_files(folder, draft, dry_run=False):
     d = os.path.join(folder, ".team", "contracts")
     have = {f for f in (os.listdir(d) if os.path.isdir(d) else []) if f.endswith(".md") and f != "README.md"}
-    if dry_run:
+    if dry_run and not os.path.exists(os.path.join(folder, ".team", "team.toml")):  # only stubs plan() would write
         have |= {name for name, _ in D.contract_stubs(draft)}
     return sorted(have)
 
