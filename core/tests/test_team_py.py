@@ -1739,3 +1739,53 @@ class KickoffSplit(TeamTest):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Owns(TeamTest):
+    """`owns` globs, repo-root-relative: `*` stays in one directory, `**` spans any depth, a trailing `/` means the
+    whole folder, and `!pattern` takes a path back out. The last pattern that matches a path decides (gitignore)."""
+
+    def set_owns(self, **owns):
+        blocks = (self.team / "team.toml").read_text().split("[[seat]]\n")
+        for seat, pats in owns.items():
+            i = next(i for i, b in enumerate(blocks) if f'name = "{seat}"\n' in b)
+            lines = [l for l in blocks[i].splitlines() if not l.startswith("owns = ")]
+            blocks[i] = "\n".join([*lines, "owns = " + json.dumps(pats)]) + "\n"
+        K.write(self.team / "team.toml", "[[seat]]\n".join(blocks))
+
+    def test_last_match_wins(self):
+        m = self.load_team_module().owns_match
+        pats = ["lib/**", "!lib/cmux.py", "!lib/vendor/", "lib/vendor/keep.py"]
+        for path, want in (("lib/a.py", True), ("lib/x/y.py", True), ("lib/cmux.py", False),
+                           ("lib/vendor/x.py", False), ("lib/vendor/keep.py", True), ("other/lib/a.py", False),
+                           ("./lib/a.py", True)):
+            with self.subTest(path=path):
+                self.assertEqual(m(path, pats), want)
+        self.assertTrue(m("a/b.py", ["a/*"]))
+        self.assertFalse(m("a/b/c.py", ["a/*"]))  # `*` never crosses a `/`
+        self.assertTrue(m("x/y/test_z.py", ["**/test_*.py"]))
+        self.assertTrue(m("test_z.py", ["**/test_*.py"]))
+        self.assertFalse(m("README.md", ["!README.md"]))  # an exclusion alone owns nothing
+
+    def test_owner_verb_and_seat_check(self):
+        names = list(self.load_team_module().seats())
+        a, b = names[0], names[1]
+        self.set_owns(**{a: ["lib/**", "!lib/cmux.py"], b: ["lib/cmux.py", "docs/"]})
+        out = self.ok("owner", "lib/core.py", "lib/cmux.py", "docs/x.md", "nobody.txt").stdout
+        self.assertIn(f"lib/core.py\t{a}", out)
+        self.assertIn(f"lib/cmux.py\t{b}", out)
+        self.assertIn(f"docs/x.md\t{b}", out)
+        self.assertIn("nobody.txt\t-", out)
+        self.ok("owner", "--seat", a, "lib/core.py")
+        r = self.fails("outside", "owner", "--seat", a, "lib/core.py", "lib/cmux.py")
+        self.assertIn("lib/cmux.py", r.stdout + r.stderr)
+        self.assertNotIn("lib/core.py", (r.stdout + r.stderr).split("outside", 1)[1])
+        j = json.loads(self.ok("owner", "--json", "lib/cmux.py").stdout)
+        self.assertEqual(j, {"lib/cmux.py": [b]})
+
+    def test_check_flags_exclusions_that_exclude_nothing(self):
+        a = list(self.load_team_module().seats())[0]
+        self.set_owns(**{a: ["!lib/cmux.py", "lib/**", "!"]})
+        out = self.tp("check").stdout
+        self.assertIn(f"seat {a}: owns '!lib/cmux.py' comes before any pattern it could narrow", out)
+        self.assertIn(f"seat {a}: owns '!' is empty", out)

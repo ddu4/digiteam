@@ -103,6 +103,57 @@ def seats():
     return {s["name"]: s for s in cfg().get("seat", []) if s.get("name")}
 
 
+# ---------- owns ----------
+def _owns_re(pat):
+    """A repo-root-relative glob as a regex: `*` and `?` stay in one directory, `**` spans any depth, and a
+    trailing `/` (or `/**`) means everything under that folder."""
+    pat = pat.lstrip("/")
+    if pat.endswith("/"):
+        pat += "**"
+    out, i = "", 0
+    while i < len(pat):
+        if pat.startswith("**/", i):
+            out, i = out + "(?:.*/)?", i + 3
+        elif pat.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif pat[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif pat[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + re.escape(pat[i]), i + 1
+    return re.compile(out + r"\Z")
+
+
+def owns_match(path, patterns):
+    """Whether `owns` covers a repo-root-relative path. `!pattern` takes paths back out; the last pattern that
+    matches decides (as in .gitignore), so `["lib/**", "!lib/cmux.py"]` owns lib/ except cmux.py."""
+    path = os.path.normpath(str(path)).replace(os.sep, "/").lstrip("/")
+    owned = False
+    for p in patterns or []:
+        neg = p.startswith("!")
+        body = p[1:] if neg else p
+        if body and _owns_re(body).match(path):
+            owned = not neg
+    return owned
+
+
+def owners(path, all_seats=None):
+    return [n for n, s in (all_seats or seats()).items() if owns_match(path, s.get("owns"))]
+
+
+def owns_errors(name, patterns):
+    errs, positive = [], False
+    for p in patterns or []:
+        if not isinstance(p, str) or not p.strip("!"):
+            errs.append(f"seat {name}: owns '{p}' is empty")
+        elif p.startswith("!") and not positive:
+            errs.append(f"seat {name}: owns '{p}' comes before any pattern it could narrow (the last match wins)")
+        else:
+            positive = positive or not p.startswith("!")
+    return errs
+
+
 def local():
     try:
         return json.loads(LOCAL.read_text())
@@ -1552,6 +1603,12 @@ def check_toml(c):
     due = (c.get("routing") or {}).get("due")
     if due and due not in names:
         errs.append(f"[routing].due -> '{due}' is not a seat")
+    for s in c.get("seat", []):
+        o = s.get("owns")
+        if o is not None and not isinstance(o, list):
+            errs.append(f"seat {s.get('name')}: owns must be a list of globs")
+        else:
+            errs += owns_errors(s.get("name"), o)
     he = hd().host_error(c)
     if he:
         errs.append(he)
@@ -1851,6 +1908,28 @@ def cmd_sync(a):
         print(f"{len(plan)} file(s) set aside; this branch does not track {base}: merge or rebase it yourself")
 
 
+def cmd_owner(a):
+    """Which seats own each path (`-` reads paths from stdin, e.g. `git diff --name-only origin/main | team.py
+    owner --seat core -`). With --seat: exit 1 listing the paths outside that seat's owns (rule: reports list them)."""
+    paths = [l.strip() for l in sys.stdin.read().splitlines() if l.strip()] if a.paths == ["-"] else a.paths
+    ss = seats()
+    if a.seat and a.seat not in ss:
+        die(f"unknown seat '{a.seat}' (team.toml)")
+    found = {p: owners(p, ss) for p in paths}
+    if a.json:
+        print(json.dumps(found, indent=1))
+    elif not a.seat:
+        for p, o in found.items():
+            print(f"{p}\t{', '.join(o) or '-'}")
+    if a.seat:
+        outside = [p for p in paths if not owns_match(p, ss[a.seat].get("owns"))]
+        if outside:
+            print(f"{len(outside)} path(s) outside {a.seat}'s owns:")
+            for p in outside:
+                print(f"  {p}\t{', '.join(found[p]) or '-'}")
+            sys.exit(1)
+
+
 def cmd_worktree(a):
     """The task worktree for an assignment: <worktree_root>/<seat>/<repo>-<A-id> on branch team/<A-id>, from a
     fresh origin/<default>. PR work happens there only: the app links (and renames a session after) any PR whose
@@ -2012,6 +2091,8 @@ def main():
     p = sub.add_parser("paths"); p.add_argument("--json", action="store_true")
     p.add_argument("--set", action="append", metavar="KEY=VALUE"); p.add_argument("--unset", action="append", metavar="KEY")
     p.set_defaults(fn=cmd_paths)
+    p = sub.add_parser("owner"); p.add_argument("paths", nargs="+", metavar="PATH")
+    p.add_argument("--seat"); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_owner)
     p = sub.add_parser("worktree"); p.add_argument("id"); p.add_argument("--repo"); p.add_argument("--seat")
     p.set_defaults(fn=cmd_worktree)
     p = sub.add_parser("share"); p.add_argument("--dry-run", action="store_true"); p.add_argument("--no-push", action="store_true")
