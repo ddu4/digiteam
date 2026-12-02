@@ -177,12 +177,14 @@ Requests come as a `task` that names the source write-up and the audience. Outpu
   from the session files). This host gives no prompt-cache estimate: still send a seat related work in one
   batch, and let the human talk to a busy seat directly (`/team attach <seat>`) instead of relaying through you.
 - `team.py context` shows each member's context size (size only, cache n/a) and idle time.
-{{/pi}}{{#claude}}- Each call resends the member's conversation. While its cache is warm (about 5 minutes after the last
-  call) that is cheap; the first call after it expires rewrites the whole context. Those cold calls are most of
-  a team's cost (counted in tokens), so: send a seat related work in one batch while it is warm, and let the
-  human talk to a busy seat directly (in its cmux workspace) instead of relaying through you.
-- A long session is compacted while warm (right after a turn), or reseated: `.team/bin/team reseat <seat>`
-  replaces its session from its knowledge; you propose it, the human approves.
+{{/pi}}{{#claude}}- Each call resends the member's conversation. While its cache is warm (Claude seats: the one-hour cache,
+  so treat it as warm for up to 55 minutes after the last call) that is cheap; the first call after it expires
+  rewrites the whole context. Those cold calls are most of a team's cost (counted in tokens), so: send a seat
+  related work in one batch while it is warm, and let the human talk to a busy seat directly (in its cmux
+  workspace) instead of relaying through you.
+- No manual `team compact` (it restarts the process and detaches tabs); seats keep their context, and launch with
+  `idleCompaction: false`. A long session may still be reseated: `.team/bin/team reseat <seat>` replaces its
+  session from its knowledge; you propose it, the human approves.
 - `team.py context` shows each member's context size, idle time and cache state.
 {{/claude}}
 ## Outcomes (supervisor)

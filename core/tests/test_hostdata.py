@@ -570,6 +570,25 @@ class ClaudeReaders(unittest.TestCase):
                                        "total": (10 + 5 + 10 + 1) + (200 + 200 + 4 + 40_000) + (20 + 7 + 20 + 2)})
         self.assertEqual((u["calls"], u["compactions"], u["last_at"]), (4, 2, "2026-11-28T11:00:00Z"))
 
+    def test_cache_window_follows_the_latest_cache_write_tier(self):
+        """The warm window comes from the latest write's tier (1 h cache: 55 min, since the lifetime runs from the
+        request's start; 5 min: 4 min); no cache_creation anywhere: the old 300 s."""
+        a = K.claude_assistant
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="1h")]), 3300)
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="5m")]), 240)
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1")]), 300)  # an older Claude Code: no tier recorded
+        self.assertEqual(HD.claude_cache_window_s([]), 300)
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="1h"), a("y", "m2", ttl="5m")]), 240)  # latest wins
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="1h"), a("y", "m2", write=0, ttl="5m")]), 3300)  # reads only
+
+    def test_a_compaction_within_the_one_hour_window_counts_as_a_cache_read(self):
+        entries = [K.claude_assistant("a", "m1", at="2026-11-28T10:00:00Z", ttl="1h"),
+                   *K.claude_compact(50_000, 9_000, at="2026-11-28T10:30:00Z")]  # 30 min later, 1 h cache: warm
+        u = HD.claude_usage(entries)
+        self.assertEqual((u["tokens"]["cache_read"], u["tokens"]["cache_write"]), (1000 + 50_000, 200))
+        late = entries[:1] + K.claude_compact(50_000, 9_000, at="2026-11-28T11:00:00Z")  # 60 min: past 55
+        self.assertEqual(HD.claude_usage(late)["tokens"]["cache_write"], 200 + 50_000)
+
     def test_context_is_the_last_answer_or_the_newer_compaction(self):
         entries = [K.claude_user("hi"), K.claude_assistant("a", "m1", inp=3, read=100_000, write=2_000)]
         ctx = HD.claude_context(entries)

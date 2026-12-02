@@ -1658,6 +1658,20 @@ class ClaudeTranscriptContext(TeamTest):
         bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=env).stdout)["sessions"]}["blueprint"]
         self.assertEqual((bp["warm"], bp["cold_call_tokens"]), (False, 123_004))
         self.assertIn("cold, next call writes ~123k tokens", self.ok("context", env=env).stdout)
+        self.assertEqual(bp["ttl_s"], 300)  # no cache tier recorded: the old 5-minute default
+
+    def test_one_hour_cache_seat_idle_20_minutes_is_warm(self):
+        K.claude_file(self.home, SID2, [K.claude_user("work"),
+                                        K.claude_assistant("done", "m1", at="2026-11-28T10:00:05Z", inp=4,
+                                                           read=120_000, write=3_000, ttl="1h")])
+        rows = lambda now: {r["name"]: r for r in json.loads(self.ok(
+            "context", "--json", env=dict(self.env, TEAM_NOW=now)).stdout)["sessions"]}
+        bp = rows("2026-11-28T10:20:05Z")["blueprint"]
+        self.assertEqual((bp["idle_min"], bp["warm"], bp["ttl_s"], bp["cold_call_tokens"]), (20, True, 3300, None))
+        bp = rows("2026-11-28T10:56:05Z")["blueprint"]  # past 55 minutes: cold
+        self.assertEqual((bp["warm"], bp["cold_call_tokens"]), (False, 123_004))
+        out = self.ok("context", env=dict(self.env, TEAM_NOW="2026-11-28T10:20:05Z")).stdout
+        self.assertIn("idle 20m  warm", out)
 
 
 class KickoffSplit(TeamTest):

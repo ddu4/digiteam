@@ -77,7 +77,7 @@ Staffing goes through `{{staff}}` (see "Members" below), never `team.py staff`.{
 {{/claude}}Standing rules:
 - Cost: send a seat related work in one batch{{#copilot}} while its prompt cache is warm; `team.py context` shows
   which sessions are cold and what their next call costs{{/copilot}}{{#pi}}; `team.py context` shows each member's
-  context size and `metrics.py run --local` the cost in USD{{/pi}}{{#claude}} while its cache is warm (about 5 minutes); `team.py context`
+  context size and `metrics.py run --local` the cost in USD{{/pi}}{{#claude}} while its cache is warm (one-hour cache: up to 55 minutes); `team.py context`
   shows each member's context size, idle time and cache state{{/claude}} (protocol-ref "Context and cost").
 {{#presenter}}- Presentations (a video, voice-over, slides, explainer page or diagram of the team's work) go to the
   presenter seat as a `task` with the source files (`out/A-<id>-*.md`, cards). Do not make them

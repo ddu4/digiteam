@@ -270,13 +270,18 @@ def claude_tool_result(at="2026-11-28T10:00:00Z"):
 
 
 def claude_assistant(text="ok", msg_id="msg_1", at="2026-11-28T10:00:05Z", inp=10, out=20, read=1000, write=200,
-                     tools=(), model="claude-haiku-5-5"):
-    """One line of an assistant message; repeat msg_id for the extra lines Claude writes per content block."""
+                     tools=(), model="claude-haiku-5-5", ttl=None):
+    """One line of an assistant message; repeat msg_id for the extra lines Claude writes per content block.
+    ttl "1h" or "5m": usage.cache_creation splits the write by cache tier, as Claude Code records it."""
     content = ([{"type": "text", "text": text}] if text else []) + [
         {"type": "tool_use", "id": tid, "name": name, "input": {}} for tid, name in tools]
+    usage = {"input_tokens": inp, "output_tokens": out, "cache_read_input_tokens": read,
+             "cache_creation_input_tokens": write}
+    if ttl:
+        usage["cache_creation"] = {"ephemeral_1h_input_tokens": write if ttl == "1h" else 0,
+                                   "ephemeral_5m_input_tokens": write if ttl == "5m" else 0}
     return {"type": "assistant", "timestamp": at, "message": {"id": msg_id, "role": "assistant", "model": model,
-            "content": content, "usage": {"input_tokens": inp, "output_tokens": out, "cache_read_input_tokens": read,
-                                          "cache_creation_input_tokens": write}}}
+            "content": content, "usage": usage}}
 
 
 def claude_compact(pre, post, at="2026-11-28T10:01:00Z"):
