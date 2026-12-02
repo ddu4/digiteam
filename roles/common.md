@@ -12,5 +12,9 @@ assignment and follow it.
   `claude stop`, `claude rm` or `claude daemon …`. Staffing, waking and stopping go through `<root>/.team/bin/team`,
   which strips terminal credentials from the environment and records the ids.
 - **No team state in environment variables.** Everything lives under `<root>/.team/`.
+- **Never search `/`, `~` or `$HOME` recursively** (`find`, `bfs`, `fd`, `rg`, `grep -r`, `du`, `ls -R`). Search the
+  paths in your card, your repo checkouts and worktrees, and `<root>/.team/`. A claude daemon started from cmux makes
+  macOS ask for privacy access (Photos, Music, App Data) "for cmux" when a session walks the disk; the team's hook
+  refuses such searches.
 - A message typed in your own tab comes from the human; peer messages come from teammates. When the human gives
   you work directly, tell the supervisor in an `fyi`.

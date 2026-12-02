@@ -5,6 +5,7 @@
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 12 (no recursive search of /, ~ or $HOME), rule 11 "Shared files" (dev; ops: ref), rule 5's
 # public-repo branches; `team.py worktree --branch <slug>` (team/<slug>, refuses an A-id in the slug).
+# team.py: `owns` globs with `!pattern` exclusions (last match wins), `team.py owner`, and `check` of owns.
 source_repo = ddu4/pion
 source_path = core
 source_commit = 3a2a6d03f57ed906da39254d89693d99aaab3605
