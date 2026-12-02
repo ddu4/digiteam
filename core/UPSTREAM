@@ -5,6 +5,7 @@
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 11 (no recursive search of /, ~ or $HOME).
 # seatmap: under FEW_COMMITS (30) commits coupling is unknown; seats split by size and docs, and `why` says so.
+# team.py: `owns` globs with `!pattern` exclusions (last match wins), `team.py owner`, and `check` of owns.
 source_repo = ddu4/pion
 source_path = core
 source_commit = 3a2a6d03f57ed906da39254d89693d99aaab3605

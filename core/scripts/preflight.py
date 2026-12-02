@@ -47,6 +47,9 @@ SHARED_PERSONAL = PERSONAL_FILES + [".team/board.md", ".team/risks.md", ".team/o
                                     ".team/metrics/", ".team/out/", ".team/incidents/", ".team/requests/",
                                     ".team/maintenance/", ".team/experiments/", ".team/review/log.md",
                                     ".team/seats/*/log.md", ".team/bin/"]
+# host claude: cmux's "Team: <name>" entry (`.cmux/cmux.json`, from `team view command --write`) holds absolute
+# paths, so it is per machine in every sharing mode; a git_init team's WHITELIST already ignores it (`/*`)
+HOST_PERSONAL = {"claude": [".cmux/"]}
 MARK = "# /team create"
 
 
@@ -316,10 +319,20 @@ def shared_team(folder, g=None):
     return {"shared": sharing == "shared", "tracked": rc == 0, "joined": joined}
 
 
-def ignore_team(folder, sharing):
+def _team_host(folder):
+    try:
+        with open(os.path.join(folder, ".team", "team.toml"), "rb") as f:
+            return HD.host(tomllib.load(f))
+    except (OSError, ValueError):
+        return HD.DEFAULT_HOST
+
+
+def ignore_team(folder, sharing, host=None):
     """personal: exclude the whole team folder; local in an existing repo: exclude its personal files;
     shared: exclude each person's working files (and drop an earlier personal-mode `.team/` line).
-    Writes .git/info/exclude (never the shared .gitignore). Idempotent."""
+    Every mode adds the host's per-machine files (HOST_PERSONAL); `host` defaults to the team.toml's.
+    Writes .git/info/exclude (never the shared .gitignore). Idempotent. A file the repo already tracks
+    (an earlier `.cmux/cmux.json`) stays tracked: git applies excludes to untracked files only."""
     g = git_state(folder)
     if not g["is_repo"]:
         return None
@@ -330,6 +343,7 @@ def ignore_team(folder, sharing):
     pre = "" if rel == "." else "/" + rel.strip("/")
     files = SHARED_PERSONAL if sharing == "shared" else PERSONAL_FILES
     lines = [f"{pre}/.team/"] if sharing == "personal" else [f"{pre}/{x}" for x in files]
+    lines += [f"{pre}/{x}" for x in HOST_PERSONAL.get(host or _team_host(folder), [])]
     if pre:
         r = subprocess.run(["git", "check-ignore", "-q", ".worktrees/x"], cwd=g["root"], capture_output=True)
         if r.returncode != 0:

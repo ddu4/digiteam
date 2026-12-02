@@ -39,7 +39,9 @@ and sends you here). Members are Claude Code background sessions, so `create` an
 - Step 6: from the folder, run `"<folder>/.team/bin/team" staff supervisor --assignment A-001` (no `create_session`
   and no `create record`: `staff` records the supervisor). Exit 4 with "Claude Code doesn't trust …": relay the line
   and stop. Then `"<folder>/.team/bin/team" view command --write` adds "Team: <name>" to `<folder>/.cmux/cmux.json`
-  for cmux; if this build has no `view` yet, tell the human to run it later.
+  for cmux; if this build has no `view` yet, tell the human to run it later. The file holds this machine's paths,
+  so apply excludes `/.cmux/` in `.git/info/exclude`. A repo that already commits `.cmux/cmux.json` keeps tracking
+  it (`git rm --cached .cmux/cmux.json`); a team made before this exclude existed adds `/.cmux/` there by hand.
 - Step 7: name the supervisor as `"<folder>/.team/bin/team" status` shows it (no app URL). Then say: open the team
   in cmux, from a cmux terminal: the Command Palette's "Team: <name>", or `"<folder>/.team/bin/team" view`. Do it
   again after each cmux start (cmux restores the tabs as fresh shells; `view` restarts them). The supervisor's
