@@ -74,7 +74,7 @@ class Staff(unittest.TestCase):
             self.assertEqual(argv[argv.index("--plugin-dir") + 1], str(config.PLUGIN_ROOT))
             settings = json.loads(argv[argv.index("--settings") + 1])
             self.assertEqual(settings, {"crossSessionInbound": "accept", "worktree": {"bgIsolation": "none"},
-                                        "disableClaudeAiConnectors": True,
+                                        "disableClaudeAiConnectors": True, "idleCompaction": False,
                                         "permissions": {"allow": ["SendMessage", f"Bash({w.root}/.team/bin/team:*)"],
                                                         "deny": ["mcp__claude_ai_*"]}})
             card = argv[argv.index("--append-system-prompt") + 1]  # inline, the documented flag (design §6)
@@ -681,6 +681,18 @@ class ConnectorsAndTrust(unittest.TestCase):
             self.assertEqual(s["permissions"]["deny"], ["mcp__claude_ai_*", "WebFetch"])
             self.assertEqual(s["permissions"]["allow"][2:], ["Read"])
 
+    def test_launch_turns_idle_compaction_off_and_doctor_says_so(self):
+        # A guard (claude-code#105775): idle compaction doesn't run in --bg today; if it ever does, it must not
+        # restart a seat's conversation behind the team's back. Extra settings can't turn it back on.
+        with TempDir() as d:
+            w = World(d)
+            self.assertIs(lifecycle.launch_settings(w.ctx)["idleCompaction"], False)
+            w.ctx.settings_extra = {"idleCompaction": True}
+            self.assertIs(lifecycle.launch_settings(w.ctx)["idleCompaction"], False)
+            c = next(c for c in lifecycle.doctor(w.ctx) if c["check"] == "idle compaction")
+            self.assertEqual(c["level"], "ok")
+            self.assertIn("idleCompaction: false", c["detail"])
+
     def test_wake_names_an_untrusted_root_without_a_backoff(self):
         # Claude's "Workspace not trusted" is the setup, not a crash.
         with TempDir() as d:
@@ -712,6 +724,26 @@ class ConnectorsAndTrust(unittest.TestCase):
             w.ctx.run.write_launch("core", {**rec, "argv": argv})
             warn = [c for c in lifecycle.doctor(w.ctx) if c["check"] == "member core" and c["level"] == "warn"]
             self.assertTrue(any("team reseat core" in c["detail"] for c in warn), warn)
+
+    def test_doctor_names_a_member_launched_without_idle_compaction_off(self):
+        # A job's flags are fixed: members launched before the guard keep running without it until a reseat.
+        with TempDir() as d:
+            w = World(d)
+            w.staffed()
+            notes = lambda: [(c["level"], c["detail"]) for c in lifecycle.doctor(w.ctx)
+                             if c["check"] == "member core" and "idleCompaction" in c["detail"]]
+            self.assertEqual(notes(), [])
+            rec = w.ctx.run.launch("core")
+            argv = rec["argv"]
+            old = json.loads(argv[argv.index("--settings") + 1])
+            old.pop("idleCompaction")
+            argv[argv.index("--settings") + 1] = json.dumps(old)
+            w.ctx.run.write_launch("core", {**rec, "argv": argv})
+            # a note, not a warning: a reseat would throw the conversation away, and --bg seats don't idle-compact
+            [(level, detail)] = notes()
+            self.assertEqual(level, "ok")
+            self.assertIn("picks it up at its next reseat or --revive (no action needed", detail)
+            self.assertNotIn("team reseat", detail)
 
     def test_an_untrusted_root_is_one_clear_line_exit_4(self):
         with TempDir() as d:
@@ -1113,6 +1145,63 @@ class Compact(unittest.TestCase):
             self.assertEqual(lifecycle.last_turn_age(t, now=now), 600)
             t.write_text('{"type": "user", "timestamp": "2026-11-29T00:09:00.000Z"}\n')
             self.assertIsNone(lifecycle.last_turn_age(t, now=now))
+
+    def test_cache_window_follows_the_contract_vectors(self):
+        # The runtime–core cache-window rule (contract A16), the same vectors core tests: the latest assistant entry
+        # with a tiered cache write sets the window and starts the clock; none → 300 s from the last entry.
+        def entry(ts, h1=0, m5=0, usage=True):
+            d = {"type": "assistant", "timestamp": ts, "message": {}}
+            if usage:
+                d["message"]["usage"] = {"cache_creation": {"ephemeral_1h_input_tokens": h1,
+                                                            "ephemeral_5m_input_tokens": m5}}
+            return json.dumps(d) + "\n"
+
+        def warm(lines, idle_min):
+            t.write_text("".join(lines))
+            now = lifecycle.datetime(2026, 11, 29, 0, 0, tzinfo=lifecycle.timezone.utc).timestamp() + idle_min * 60
+            age, window = lifecycle.cache_state(t, now=now)
+            return age <= window, window
+
+        with TempDir() as d:
+            t = d / "t.jsonl"
+            at = "2026-11-29T00:00:00Z"
+            self.assertEqual(warm([entry(at, h1=500)], 20), (True, 3300))
+            self.assertEqual(warm([entry(at, h1=500)], 56), (False, 3300))
+            self.assertEqual(warm([entry(at, m5=500)], 3), (True, 240))
+            self.assertEqual(warm([entry(at, m5=500)], 5), (False, 240))
+            self.assertEqual(warm([entry(at, h1=1, m5=1)], 50), (True, 3300))  # both tiers → 1h
+            self.assertEqual(warm([entry(at, usage=False)], 4), (True, 300))  # no tiered entry → 300 s
+            self.assertEqual(warm([entry(at)], 6), (False, 300))  # cache_creation with no write: no tier
+            # the latest tiered entry sets the tier; the clock runs from the last answer, since a cache read refreshes
+            # the lifetime: 1h write at 10:00, read-only answer at 10:40, idle 20 min → warm
+            self.assertEqual(warm([entry("2026-11-28T23:20:00Z", h1=9), entry(at)], 20), (True, 3300))
+            self.assertEqual(warm([entry("2026-11-28T23:00:00Z", h1=9), entry(at, m5=9)], 3), (True, 240))
+            self.assertEqual(warm([entry(at, usage=False)], 6), (False, 300))
+            # a <synthetic> entry (no API call) counts for neither: 1h answer at 10:00, synthetic at 10:50, idle to 11:00
+            synthetic = json.dumps({"type": "assistant", "timestamp": "2026-11-28T23:50:00Z",
+                                    "message": {"model": "<synthetic>", "usage": {"cache_creation": {
+                                        "ephemeral_5m_input_tokens": 9}}}}) + "\n"
+            self.assertEqual(warm([entry("2026-11-28T23:00:00Z", h1=9), synthetic], 0), (False, 3300))
+            t.write_text('{"type": "user", "timestamp": "2026-11-29T00:09:00.000Z"}\n')
+            self.assertEqual(lifecycle.cache_state(t), (None, 300))
+
+    def test_a_member_on_the_one_hour_cache_is_warm_for_55_minutes(self):
+        with TempDir() as d:
+            w, first = self.world(d)
+            transcript = lifecycle.transcript_path(w.ctx.claude.env, first.session_id)
+            at = lifecycle.datetime.fromtimestamp(lifecycle.time.time() - 50 * 60, lifecycle.timezone.utc)
+            transcript.write_text(transcript.read_text() + json.dumps(
+                {"type": "assistant", "timestamp": at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                 "message": {"usage": {"cache_creation": {"ephemeral_1h_input_tokens": 100}}}}) + "\n")
+            r = lifecycle.compact(w.ctx, "core")
+            self.assertEqual(r.action, "compacted", r.detail)
+            at = lifecycle.datetime.fromtimestamp(lifecycle.time.time() - 70 * 60, lifecycle.timezone.utc)
+            transcript.write_text(transcript.read_text() + json.dumps(
+                {"type": "assistant", "timestamp": at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                 "message": {"usage": {"cache_creation": {"ephemeral_1h_input_tokens": 100}}}}) + "\n")
+            r = lifecycle.compact(w.ctx, "core")
+            self.assertEqual(r.code, REFUSED)
+            self.assertIn("past the 55-minute prompt cache", r.detail)
 
     def test_a_compaction_claude_refuses_reports_its_output(self):
         with TempDir() as d:
