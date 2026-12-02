@@ -136,7 +136,7 @@ def launch_settings(ctx):
         s["env"] = env
     s.update(extra)
     s["disableClaudeAiConnectors"] = True  # no Claude cloud features (design decision 4); nothing overrides it
-    # A guard: idle compaction doesn't run in --bg today (A-035); if it ever does, a seat's conversation must not be
+    # A guard: idle compaction doesn't run in --bg today (design §6); if it ever does, a seat's conversation must not be
     # compacted behind the team's back (design §7.5). Nothing overrides it.
     s["idleCompaction"] = False
     s["permissions"] = {**perms,
