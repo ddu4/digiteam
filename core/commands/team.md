@@ -148,7 +148,9 @@ Ask with ask_user, one question at a time:
    those become the member's `repos` and `repo_paths`. Otherwise, show the seat proposal (above) with every
    `why` line of each seat, and ask "Use these seats (Recommended)", "Change them", "Name my own". A proposed
    seat goes into the draft with its `name`, `role`, `repos`, `repo_paths`, `owns`, `entities` and `staffing`, and its
-   `knowledge` docs are named in the review (step 3) so the human knows what each seat reads first.
+   `knowledge` docs are named in the review (step 3) so the human knows what each seat reads first. The proposal's
+   `contracts` go into the draft as `contract` (`seats`, `shared_commits`, `hints`); the first apply writes a stub for
+   each in `contracts/`, and later runs (even `--force`) leave `contracts/` to the supervisor.
 3. For each member: `python3 "$TEAM" create suggest --seat-json '{"name": "<m>", "repos": ["<m>"]}'`.
    Offer the top matches as choices, plus "None". The chosen threads are harvested into that member. A
    thread goes to one member only.
@@ -179,7 +181,9 @@ python3 "$TEAM" create apply --folder "<folder>"
 
 It scaffolds `.team/` (protocol, kickoffs, templates, `team.toml`, `team.local.json`), copies the toolkit
 to `.team/bin/`, runs git init or the exclude step, adds the supervisor's onboarding row `A-001`, runs
-`team.py check` and `kn.py validate`, and in local mode commits `.team/`. Report any `FAIL` line.
+`team.py check` and `kn.py validate`, and in local mode commits `.team/`. Report any `FAIL` line. For who owns
+what and which contracts exist, use apply's `owns (<seat>)` and `contracts:` lines: they come from the applied
+`team.toml` and `contracts/`, which a re-run keeps, not from the draft.
 
 ### 4. Context project
 

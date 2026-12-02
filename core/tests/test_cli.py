@@ -106,6 +106,8 @@ class Flow(Env):
         self.assertIn("ok: team.py check", out)
         self.assertIn("committed .team/", out)
         self.assertIn("supervisor onboarding assignment: A-001", out)
+        self.assertIn("owns (api): .team/seats/api/**, .team/cards/api.md", out)  # from the applied team.toml
+        self.assertIn("contracts: none", out)
 
         kick = self.cli("kickoff", "supervisor", "--folder", self.ctx, "--assignment", "A-001").stdout
         self.assertIn("supervisor** of the `demo` team", kick)
