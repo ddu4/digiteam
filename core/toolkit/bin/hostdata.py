@@ -630,7 +630,11 @@ def claude_team_plugin(local=None, env=None, root=None):
 # assistant message is written once per content block with the same message.id and usage, so usage counts each id
 # once. A prompt the team injected starts with the marker line, and a plugin /compact carries it in its arguments.
 CLAUDE_ASK_TOOL = "AskUserQuestion"
-CLAUDE_CACHE_TTL_S = 300
+CLAUDE_CACHE_TTL_S = 300  # the warm window when a transcript records no cache tier (older Claude Code)
+# warm window per cache tier of the latest write: the lifetime runs from the request's start, not the answer's
+# time, so a margin is kept (1 h cache: 55 min; 5 min cache: about 4 min, approximate). A write in both tiers
+# counts as 1 h (the longer-lived part stays warm). runtime's lifecycle applies the same rule and test vectors.
+CLAUDE_CACHE_WINDOW_S = (("ephemeral_1h_input_tokens", 3300), ("ephemeral_5m_input_tokens", 240))
 CLAUDE_MARKER_RE = re.compile(r"\[team prompt: (kickoff|resume|revive|compact)\b")
 _COMMAND_RE = re.compile(r"<command-name>(.*?)</command-name>", re.S)
 _ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
@@ -785,6 +789,30 @@ def _cusage(u):
             "cache_read": _num(u.get("cache_read_input_tokens")), "cache_write": _num(u.get("cache_creation_input_tokens"))}
 
 
+def _cache_window(e):
+    """The warm window an assistant entry's cache write sets, or None when it records no tiered write."""
+    u = _cmsg(e).get("usage")
+    cc = u.get("cache_creation") if isinstance(u, dict) else None
+    if isinstance(cc, dict):
+        for k, secs in CLAUDE_CACHE_WINDOW_S:
+            if _num(cc.get(k)) > 0:
+                return secs
+    return None
+
+
+def claude_cache_window_s(entries):
+    """Seconds after the last answer that the session's prompt cache is still warm: from the tier of the latest
+    cache write (1 h: 3300; 5 min: about 240; both tiers in one write: 1 h), CLAUDE_CACHE_TTL_S when the
+    transcript records none. Read-only turns keep the tier of the write before them. Contract runtime--core A16
+    (runtime's lifecycle implements the same rule and test vectors)."""
+    for e in reversed(entries):
+        if e.get("type") == "assistant" and not _synthetic(e):
+            w = _cache_window(e)
+            if w:
+                return w
+    return CLAUDE_CACHE_TTL_S
+
+
 def claude_usage(entries, subagents=(), since=None, sid=None):
     """Token usage of session `sid` and its subagents: each assistant message.id counted once (its last line), plus an
     estimate for each compaction (Claude records no usage for it: its preTokens as a cache read when the previous
@@ -795,8 +823,10 @@ def claude_usage(entries, subagents=(), since=None, sid=None):
     calls = compactions = 0
     last_at = None
     for es in [claude_own(x, sid) for x in [entries, *subagents]]:
-        by_id, last_answer = {}, None
+        by_id, last_answer, window = {}, None, CLAUDE_CACHE_TTL_S
         for e in es:
+            if e.get("type") == "assistant" and not _synthetic(e):
+                window = _cache_window(e) or window  # the tier as of this point, also before `since`
             if not _after(e, since):
                 continue
             if e.get("type") == "assistant" and not _synthetic(e):
@@ -808,7 +838,7 @@ def claude_usage(entries, subagents=(), since=None, sid=None):
                 pre = _num(_compact_meta(e).get("preTokens"))
                 if pre:
                     at = _ts(e.get("timestamp"))
-                    warm = bool(at and last_answer and (at - last_answer).total_seconds() <= CLAUDE_CACHE_TTL_S)
+                    warm = bool(at and last_answer and (at - last_answer).total_seconds() <= window)
                     tok["cache_read" if warm else "cache_write"] += pre
                     compactions += 1
         for u in by_id.values():

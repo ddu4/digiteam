@@ -25,7 +25,7 @@ import sys
 import tempfile
 import time
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -1658,6 +1658,50 @@ class ClaudeTranscriptContext(TeamTest):
         bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=env).stdout)["sessions"]}["blueprint"]
         self.assertEqual((bp["warm"], bp["cold_call_tokens"]), (False, 123_004))
         self.assertIn("cold, next call writes ~123k tokens", self.ok("context", env=env).stdout)
+        self.assertEqual(bp["ttl_s"], 300)  # no cache tier recorded: the old 5-minute default
+
+    def test_one_hour_cache_seat_idle_20_minutes_is_warm(self):
+        K.claude_file(self.home, SID2, [K.claude_user("work"),
+                                        K.claude_assistant("done", "m1", at="2026-11-28T10:00:05Z", inp=4,
+                                                           read=120_000, write=3_000, ttl="1h")])
+        rows = lambda now: {r["name"]: r for r in json.loads(self.ok(
+            "context", "--json", env=dict(self.env, TEAM_NOW=now)).stdout)["sessions"]}
+        bp = rows("2026-11-28T10:20:05Z")["blueprint"]
+        self.assertEqual((bp["idle_min"], bp["warm"], bp["ttl_s"], bp["cold_call_tokens"]), (20, True, 3300, None))
+        bp = rows("2026-11-28T10:56:05Z")["blueprint"]  # past 55 minutes: cold
+        self.assertEqual((bp["warm"], bp["cold_call_tokens"]), (False, 123_004))
+        out = self.ok("context", env=dict(self.env, TEAM_NOW="2026-11-28T10:20:05Z")).stdout
+        self.assertIn("idle 20m  warm", out)
+
+    def test_contract_a16_vectors(self):
+        """runtime--core A16, the same vectors as runtime's lifecycle: 1h 20 min warm / 56 min cold; 5m 3 min warm /
+        5 min cold; both tiers in one entry = 1h; no tiered entry = 300 s. Timed from the last answer: a read-only
+        turn after the write refreshes the cache."""
+        def warm(entry, idle_s, extra=()):
+            K.claude_file(self.home, SID2, [K.claude_user("work"), entry, *extra])
+            last = datetime.fromisoformat((extra[-1] if extra else entry)["timestamp"].replace("Z", "+00:00"))
+            now = (last + timedelta(seconds=idle_s)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=dict(self.env, TEAM_NOW=now)).stdout)[
+                "sessions"]}["blueprint"]
+            return bp["warm"], bp["ttl_s"]
+        a = lambda ttl=None, **kw: K.claude_assistant("x", "m1", at="2026-11-28T10:00:00Z", ttl=ttl, **kw)
+        self.assertEqual(warm(a("1h"), 20 * 60), (True, 3300))
+        self.assertEqual(warm(a("1h"), 56 * 60), (False, 3300))
+        self.assertEqual(warm(a("5m"), 3 * 60), (True, 240))
+        self.assertEqual(warm(a("5m"), 5 * 60), (False, 240))
+        both = a(write=500)
+        both["message"]["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": 300, "ephemeral_5m_input_tokens": 200}
+        self.assertEqual(warm(both, 20 * 60), (True, 3300))
+        self.assertEqual(warm(a(), 4 * 60), (True, 300))
+        self.assertEqual(warm(a(), 6 * 60), (False, 300))
+        reads = [K.claude_assistant("y", "m2", at="2026-11-28T10:40:00Z", write=0)]  # 40 min later, reads only
+        self.assertEqual(warm(a("1h"), 20 * 60, reads), (True, 3300))  # 60 min after the write, 20 after the answer
+        synthetic = [K.claude_assistant("No response requested.", "m3", at="2026-11-28T10:50:00Z", inp=0, out=0,
+                                        read=0, write=0, model="<synthetic>")]  # no API call: neither tier nor timing
+        K.claude_file(self.home, SID2, [K.claude_user("work"), a("1h"), *synthetic])
+        bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=dict(
+            self.env, TEAM_NOW="2026-11-28T11:00:00Z")).stdout)["sessions"]}["blueprint"]
+        self.assertEqual((bp["warm"], bp["ttl_s"], bp["at"]), (False, 3300, "2026-11-28T10:00:00Z"))
 
 
 class KickoffSplit(TeamTest):

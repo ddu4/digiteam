@@ -863,7 +863,8 @@ def cmd_context_pi(a):
 
 
 CLAUDE_CONTEXT_NOTE = ("Claude Code: the size is the last answer's context (or the last compaction's); the cache stays "
-                       "warm about 5 minutes after it, and a cold call writes the whole context again (counted in tokens)")
+                       "warm for its tier after it (1 h cache: 55 min; 5 min cache: about 4 min; ttl_s), and a cold call "
+                       "writes the whole context again (counted in tokens)")
 
 
 def cmd_context_claude(a):
@@ -872,10 +873,12 @@ def cmd_context_claude(a):
     rows, now = [], now_utc()
     for name, sid in team_session_ids().items():
         f = hd().claude_find_file(sid)
-        ctx = hd().claude_context(hd().claude_read(f)) if f else {"tokens": None, "at": None, "model": None, "compactions": 0}
+        entries = hd().claude_read(f) if f else []
+        ctx = hd().claude_context(entries) if f else {"tokens": None, "at": None, "model": None, "compactions": 0}
         last = _ts(ctx["at"]) if ctx["at"] else None
-        warm = (now - last).total_seconds() <= hd().CLAUDE_CACHE_TTL_S if last else None
-        rows.append({"name": name, "session": sid, "tokens": ctx["tokens"], "at": ctx["at"],
+        ttl = hd().claude_cache_window_s(entries)
+        warm = (now - last).total_seconds() <= ttl if last else None
+        rows.append({"name": name, "session": sid, "tokens": ctx["tokens"], "at": ctx["at"], "ttl_s": ttl,
                      "idle_min": round((now - last).total_seconds() / 60) if last else None, "warm": warm,
                      "cold_call_tokens": ctx["tokens"] if warm is False else None, "compactions": ctx["compactions"],
                      "model": ctx["model"], "file": f})

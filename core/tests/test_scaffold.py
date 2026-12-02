@@ -190,6 +190,12 @@ class Local(Base):
                                  "- **Facts in briefs**: check toolkit facts against the team's own `.team/bin/`"):
                         self.assertIn(want, ref)
                     self.assertEqual("for cmux" in ref, host == "claude")  # the cmux privacy prompt is Claude's
+                    # Claude seats use the one-hour cache; Copilot's wording keeps its 5 minutes
+                    self.assertEqual("warm for up to 55 minutes" in ref, host == "claude")
+                    self.assertEqual("No manual `team compact`" in ref, host == "claude")
+                    self.assertEqual("about 5 minutes" in ref, host == "copilot")
+                    with open(os.path.join(folder, ".team", "kickoff", "supervisor.md")) as f:
+                        self.assertEqual("up to 55 minutes" in f.read(), host == "claude")
 
     def test_every_kickoff_renders(self):
         self.apply(dev_draft(self.dir, git_init=True, sharing="local"))
