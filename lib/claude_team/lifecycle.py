@@ -784,7 +784,8 @@ def _age(ts, now):
 def cache_state(transcript, now=None):
     """(age in seconds, warm window in seconds) by the runtime–core cache-window rule (contract A16): the latest
     assistant entry with a tiered cache write sets the window (1h → 3300 s, 5m → 240 s; none → 300 s), and the clock
-    runs from the last assistant entry (a cache read refreshes the lifetime, so read-only turns keep it warm). Age
+    runs from the last assistant entry (a cache read refreshes the lifetime, so read-only turns keep it warm).
+    `<synthetic>` entries (no API call) count for neither. Age
     None: no assistant entry. Reads the tail first: an idle session's last turn is near the end."""
     size = transcript.stat().st_size
     for start in ((max(0, size - TAIL_BYTES), 0) if size > TAIL_BYTES else (0,)):
@@ -801,6 +802,8 @@ def cache_state(transcript, now=None):
                 continue
             if not isinstance(d, dict) or d.get("type") != "assistant" or not isinstance(d.get("timestamp"), str):
                 continue
+            if isinstance(d.get("message"), dict) and d["message"].get("model") == "<synthetic>":
+                continue  # no API call: counts for neither the tier nor the clock (A16)
             last = d["timestamp"]
             tiered = _write_tier(d) or tiered
         if tiered:

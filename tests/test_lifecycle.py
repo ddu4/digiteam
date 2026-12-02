@@ -1157,6 +1157,11 @@ class Compact(unittest.TestCase):
             self.assertEqual(warm([entry("2026-11-28T23:20:00Z", h1=9), entry(at)], 20), (True, 3300))
             self.assertEqual(warm([entry("2026-11-28T23:00:00Z", h1=9), entry(at, m5=9)], 3), (True, 240))
             self.assertEqual(warm([entry(at, usage=False)], 6), (False, 300))
+            # a <synthetic> entry (no API call) counts for neither: 1h answer at 10:00, synthetic at 10:50, idle to 11:00
+            synthetic = json.dumps({"type": "assistant", "timestamp": "2026-11-28T23:50:00Z",
+                                    "message": {"model": "<synthetic>", "usage": {"cache_creation": {
+                                        "ephemeral_5m_input_tokens": 9}}}}) + "\n"
+            self.assertEqual(warm([entry("2026-11-28T23:00:00Z", h1=9), synthetic], 0), (False, 3300))
             t.write_text('{"type": "user", "timestamp": "2026-11-29T00:09:00.000Z"}\n')
             self.assertEqual(lifecycle.cache_state(t), (None, 300))
 
