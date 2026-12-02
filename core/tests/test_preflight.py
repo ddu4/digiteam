@@ -307,6 +307,19 @@ class Mutations(Base):
         self.assertIn("ctx/.team/protocol.md", out)
         self.assertNotIn("team.local.json", out)
 
+    def test_host_files_follow_the_team_toml_when_no_host_is_given(self):
+        """join and share call ignore_team without a host: a claude team's `.cmux/` line comes from its team.toml."""
+        repo(self.dir)
+        os.makedirs(os.path.join(self.dir, ".team"))
+        with open(os.path.join(self.dir, ".team", "team.toml"), "w") as f:
+            f.write('[team]\nname = "t"\nhost = "claude"\nsharing = "shared"\n')
+        with open(PF.ignore_team(self.dir, "shared")) as f:
+            self.assertIn("/.cmux/", f.read().splitlines())
+        other = os.path.join(self.dir, "other")
+        repo(other)
+        with open(PF.ignore_team(other, "local")) as f:
+            self.assertNotIn(".cmux", f.read())  # no team.toml: the default host has no host files
+
     def test_ignore_is_a_no_op_outside_git(self):
         self.assertIsNone(PF.ignore_team(self.dir, "personal"))
 
