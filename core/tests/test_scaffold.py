@@ -168,7 +168,8 @@ class Local(Base):
         self.assertLessEqual(n, 50, "a typical dev team's core protocol stays under the 50-line target")
 
     def test_build_retro_rules_render_for_every_host_and_profile(self):
-        """Stacked PRs, queued assignments, search scope and facts in briefs reach new teams, host-neutral."""
+        """Stacked PRs, queued assignments, search scope, facts in briefs, shared files and public-repo branches
+        reach new teams, host-neutral."""
         for host in HOSTS:
             for profile in ("dev", "ops"):
                 with self.subTest(host=host, profile=profile):
@@ -190,6 +191,13 @@ class Local(Base):
                                  "- **Facts in briefs**: check toolkit facts against the team's own `.team/bin/`"):
                         self.assertIn(want, ref)
                     self.assertEqual("for cmux" in ref, host == "claude")  # the cmux privacy prompt is Claude's
+                    # shared files and public-repo branches: a protocol rule on dev; ops' protocol is full, so its ref
+                    shared = "**Shared files**: propose `team.toml`, `protocol*.md`"
+                    self.assertIn(shared, proto if profile == "dev" else ref)
+                    self.assertIn("never write them", proto if profile == "dev" else ref)
+                    self.assertIn("`--branch <slug>`", ref)
+                    if profile == "dev":
+                        self.assertIn("(public repo: `team/<slug>`, A-ids only in `.team/`)", proto)
 
     def test_every_kickoff_renders(self):
         self.apply(dev_draft(self.dir, git_init=True, sharing="local"))

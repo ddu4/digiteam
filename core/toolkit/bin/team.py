@@ -103,6 +103,9 @@ def seats():
     return {s["name"]: s for s in cfg().get("seat", []) if s.get("name")}
 
 
+BRANCH_SLUG_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,60}")  # team.py worktree --branch: team/<slug>
+
+
 # ---------- owns ----------
 def _owns_re(pat):
     """A repo-root-relative glob as a regex: `*` and `?` stay in one directory, `**` spans any depth, a trailing
@@ -1945,9 +1948,18 @@ def cmd_owner(a):
 
 
 def cmd_worktree(a):
-    """The task worktree for an assignment: <worktree_root>/<seat>/<repo>-<A-id> on branch team/<A-id>, from a
-    fresh origin/<default>. PR work happens there only: the app links (and renames a session after) any PR whose
-    head branch the session's own checkout has, so that checkout never switches to a team/ branch."""
+    """The task worktree for an assignment: <worktree_root>/<seat>/<repo>-<A-id> on branch team/<A-id> (or
+    team/<slug> with --branch, for a public repo: A-ids stay in .team/), from a fresh origin/<default>. PR work
+    happens there only: the app links (and renames a session after) any PR whose head branch the session's own
+    checkout has, so that checkout never switches to a team/ branch."""
+    slug = getattr(a, "branch", None)
+    if slug is not None:
+        if re.search(r"a[-_.]*\d{3}", slug, re.I):  # fails closed: `data-123` is refused too
+            die(f"--branch: '{slug}' carries an assignment id; a public branch name describes the change instead")
+        if (not BRANCH_SLUG_RE.fullmatch(slug) or ".." in slug or slug.endswith((".", ".lock"))
+                or git("check-ref-format", "--branch", slug)[0]):
+            die(f"--branch: '{slug}' must be lowercase letters, digits, '.', '_' or '-', and a valid git branch "
+                "(no '..', no trailing '.' or '.lock'; e.g. login-fix)")
     seat = a.seat or get_row(BOARD, "Assignments", a.id).get("seat", "")
     if seat not in seats():
         die(f"{a.id}: seat '{seat}' is not in team.toml; pass --seat")
@@ -1961,11 +1973,12 @@ def cmd_worktree(a):
         repo = next(iter(rp))
     else:
         die(f"{seat} has {len(rp)} repo checkouts ({', '.join(rp) or 'none'}); pass --repo")
-    src, branch = rp[repo], f"team/{a.id}"
+    src, branch = rp[repo], f"team/{slug or a.id}"
     path = os.path.join(m["worktree_root"], seat, f"{repo}-{a.id}")
     if os.path.isdir(path):
         rc, cur = git("rev-parse", "--abbrev-ref", "HEAD", cwd=path)
-        if rc or cur != branch:
+        ok = cur == branch if slug else cur.startswith("team/")  # a re-run without --branch takes its team/ branch
+        if rc or not ok:
             die(f"{path} exists but is not on {branch} ({cur}); move it away first")
         print(path)
         return
@@ -2108,6 +2121,7 @@ def main():
     p = sub.add_parser("owner"); p.add_argument("paths", nargs="+", metavar="PATH")
     p.add_argument("--seat"); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_owner)
     p = sub.add_parser("worktree"); p.add_argument("id"); p.add_argument("--repo"); p.add_argument("--seat")
+    p.add_argument("--branch", metavar="SLUG", help="branch team/<slug> instead of team/<A-id> (a public repo)")
     p.set_defaults(fn=cmd_worktree)
     p = sub.add_parser("share"); p.add_argument("--dry-run", action="store_true"); p.add_argument("--no-push", action="store_true")
     p.set_defaults(fn=cmd_share)
