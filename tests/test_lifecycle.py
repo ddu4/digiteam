@@ -730,17 +730,20 @@ class ConnectorsAndTrust(unittest.TestCase):
         with TempDir() as d:
             w = World(d)
             w.staffed()
-            warn = lambda: [c["detail"] for c in lifecycle.doctor(w.ctx)
-                            if c["check"] == "member core" and c["level"] == "warn"]
-            self.assertFalse([x for x in warn() if "idleCompaction" in x])
+            notes = lambda: [(c["level"], c["detail"]) for c in lifecycle.doctor(w.ctx)
+                             if c["check"] == "member core" and "idleCompaction" in c["detail"]]
+            self.assertEqual(notes(), [])
             rec = w.ctx.run.launch("core")
             argv = rec["argv"]
             old = json.loads(argv[argv.index("--settings") + 1])
             old.pop("idleCompaction")
             argv[argv.index("--settings") + 1] = json.dumps(old)
             w.ctx.run.write_launch("core", {**rec, "argv": argv})
-            self.assertTrue(any("launched without idleCompaction: false" in x and "team reseat core" in x
-                                for x in warn()), warn())
+            # a note, not a warning: a reseat would throw the conversation away, and --bg seats don't idle-compact
+            [(level, detail)] = notes()
+            self.assertEqual(level, "ok")
+            self.assertIn("picks it up at its next reseat or --revive (no action needed", detail)
+            self.assertNotIn("team reseat", detail)
 
     def test_an_untrusted_root_is_one_clear_line_exit_4(self):
         with TempDir() as d:

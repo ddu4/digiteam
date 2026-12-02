@@ -1403,8 +1403,8 @@ def doctor(ctx):
             add(f"member {m['member']}", "warn", "launched before claude.ai connectors were denied (the flags are fixed "
                 f"per job): `team reseat {m['member']}` applies it")
         if m["staffed"] and not _launched_with_idle_compaction_off(ctx.run.launch(m["member"])):
-            add(f"member {m['member']}", "warn", "launched without idleCompaction: false (the flags are fixed per job): "
-                f"`team reseat {m['member']}` applies it")
+            add(f"member {m['member']}", "ok", "launched before idleCompaction: false; picks it up at its next reseat or "
+                "--revive (no action needed: --bg seats don't idle-compact)")
         launch = ctx.run.launch(m["member"])
         if m["staffed"] and launch and _launch_flag(launch, "--autocompact") != ctx.team.autocompact:
             add(f"member {m['member']}", "warn", f"launched with --autocompact {_launch_flag(launch, '--autocompact')}, "

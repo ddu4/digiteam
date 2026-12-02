@@ -174,7 +174,8 @@ Rules that carry the design:
   desktop sessions, not in `--bg` (2.1.334; seen in seats' transcripts too). If that ever changes, a seat's
   conversation must not be compacted behind the team's back (§7.5). The team's extra settings can't undo it (managed
   policy settings still outrank `--settings`). It applies to new launches and reseats, since a job's flags are fixed,
-  so `doctor` names members launched without it (`team reseat` applies it).
+  so `doctor` notes members launched before it (no action needed: they pick it up at their next reseat or
+  `--revive`).
 - **A trusted root.** Claude Code runs a session only under an accepted trust prompt, at the root or above it but no
   higher than its git repo root. Otherwise `staff`/`up` exit 4 and `doctor` fails, with one line naming the fix.
 - Launch is idempotent, never twice for one name. Claude Code doesn't prevent it: on 2.1.332 a second
