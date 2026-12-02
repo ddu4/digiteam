@@ -1255,6 +1255,17 @@ def _launched_with_connectors_denied(record):
         return False
 
 
+def privacy_check(env, daemon):
+    """macOS privacy (TCC) blames the app a process was started from, through any detach: a claude daemon first started
+    from a cmux terminal makes every seat "cmux" when it walks Photos, Music or App Data (design §7.4)."""
+    if daemon == "not_running" and any(n.startswith("CMUX_") for n in env):
+        return "warn", ("this is a cmux terminal and the claude daemon isn't running: the next team command here starts "
+                        "it, and macOS then counts every seat as cmux for privacy prompts (Photos, Music, App Data). "
+                        "Answer such prompts with deny; seats must not search the whole disk (the Bash hook refuses it)")
+    return "ok", ("seats search only their own paths (protocol rule 12, the Bash hook); deny any privacy prompt "
+                  "(Photos, Music, App Data) that names cmux or claude")
+
+
 def doctor(ctx):
     checks = []
     add = lambda name, level, detail: checks.append({"check": name, "level": level, "detail": detail})
@@ -1264,8 +1275,10 @@ def doctor(ctx):
     except TeamError as e:
         add("claude", "fail", str(e))
         return checks
+    daemon = None
     try:
         g = daemon_findings(ctx)
+        daemon = g["daemon"]
         if g["tainted"]:
             add("daemon", "fail", f"pid {g['pid']} holds terminal-control names: {', '.join(g['names'])}")
         elif g["tainted"] is None:
@@ -1296,6 +1309,7 @@ def doctor(ctx):
     dropped = envguard.dropped_names(os.environ, ctx.team.env_pass)
     add("env", "ok", f"passed: {', '.join(passed)}; dropped: {len(dropped)} names"
         + (f" ({', '.join(dropped[:12])}{'…' if len(dropped) > 12 else ''})" if dropped else ""))
+    add("privacy", *privacy_check(os.environ, daemon))
     days = _settings_cleanup_days(os.environ)
     add("retention", "warn" if isinstance(days, (int, float)) and days < 30 else "ok",
         f"cleanupPeriodDays {days if days is not None else '30 (default)'}; knowledge lives in kn.py")
