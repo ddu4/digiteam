@@ -210,6 +210,7 @@ class PiDraft(unittest.TestCase):
         text = D.to_team_toml(n, "0.1.0")
         self.assertNotIn("supervisor_mode", text)
         self.assertFalse([s for s in tomllib.loads(text)["seat"] if "mode" in s])
+        self.assertIn("`!glob` takes paths back\n# out and the last match wins", text)  # owns syntax, above [[seat]]
         loc = D.to_local(n)
         self.assertEqual((loc["projects"], loc["context_project_id"]), ({}, None))
         plain = D.normalize(base(self.dir, host="pi"))  # nothing given, nothing warned

@@ -281,7 +281,7 @@ def apply(draft, force=False, dry_run=False, capsule_cli=None, run_tools=True, p
             gi = PF.git_init(folder, force=force)
             rep["git"].append(f"git init; whitelist {gi}")
     elif not dry_run:
-        p = PF.ignore_team(folder, t["sharing"])
+        p = PF.ignore_team(folder, t["sharing"], HD.host(draft))
         if p:
             rep["git"].append(f"{'excluded .team/' if t['sharing'] == 'personal' else 'excluded personal team files'} in {p}")
     elif PF.git_state(folder)["is_repo"]:

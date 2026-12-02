@@ -647,6 +647,53 @@ class ClosingSummary(Base):
         self.assertTrue(any("owners are unknown" in w for w in rep["warnings"]))
 
 
+CMUX_LIB = os.path.join(PLUGIN, "..", "lib")  # digiteam's runtime; absent where core is used on its own
+
+
+class CmuxEntryStaysUntracked(Base):
+    """host = "claude": cmux's "Team: <name>" entry (`<folder>/.cmux/cmux.json`, written by `team view command
+    --write`) holds absolute paths, so it is per machine and /team create keeps it out of git in every mode."""
+
+    def write_entry(self, folder):
+        if os.path.isdir(os.path.join(CMUX_LIB, "claude_team")):
+            sys.path.insert(0, CMUX_LIB)
+            try:
+                from claude_team import cmux
+            finally:
+                sys.path.remove(CMUX_LIB)
+            return str(cmux.write_command_entry(folder, "demo"))
+        p = os.path.join(folder, ".cmux", "cmux.json")  # the same file, as cmux.py writes it
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            json.dump({"commands": [{"name": "Team: demo", "workspace": {"cwd": folder}}]}, f)
+        return p
+
+    def test_fresh_claude_create_and_cmux_entry_leave_git_status_clean_of_cmux(self):
+        for sharing, sub in (("personal", ""), ("local", ""), ("shared", ""), ("local", "ctx")):
+            with self.subTest(sharing=sharing, sub=sub):
+                top = os.path.join(self.dir, f"{sharing}-{sub or 'root'}")
+                os.makedirs(top)
+                git(top, "init", "-q")
+                folder = os.path.join(top, sub) if sub else top
+                os.makedirs(folder, exist_ok=True)
+                self.apply(dev_draft(folder, sharing=sharing, host="claude"))
+                p = self.write_entry(folder)
+                self.assertTrue(os.path.isfile(p))
+                out = git(top, "status", "--porcelain", "-uall")
+                self.assertNotIn(".cmux", out)
+                if sharing != "personal":
+                    seen = out + "\n" + git(top, "ls-files")  # local commits .team/; shared leaves it untracked
+                    self.assertIn(".team/protocol.md", seen)  # the exclude hides only the per-machine files
+
+    def test_other_hosts_get_no_cmux_line(self):
+        top = os.path.join(self.dir, "copilot")
+        os.makedirs(top)
+        git(top, "init", "-q")
+        self.apply(dev_draft(top, sharing="local"))
+        with open(os.path.join(top, ".git", "info", "exclude")) as f:
+            self.assertNotIn(".cmux", f.read())
+
+
 class Personal(Base):
     def test_ops_team_in_a_shared_repo_stays_out_of_git(self):
         git(self.dir, "init", "-q")
