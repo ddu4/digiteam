@@ -135,9 +135,10 @@ def launch_settings(ctx):
     if env:
         s["env"] = env
     s.update(extra)
-    s["disableClaudeAiConnectors"] = True  # no Claude cloud features (design decision 4); nothing overrides it
+    s["disableClaudeAiConnectors"] = True  # no Claude cloud features (design decision 4); extra settings can't undo it
     # A guard: idle compaction doesn't run in --bg today (design §6); if it ever does, a seat's conversation must not be
-    # compacted behind the team's back (design §7.5). Nothing overrides it.
+    # compacted behind the team's back (design §7.5). The team's extra settings can't undo it; managed (policy)
+    # settings still outrank --settings in Claude Code's precedence.
     s["idleCompaction"] = False
     s["permissions"] = {**perms,
                         "allow": ["SendMessage", f"Bash({ctx.root}/.team/bin/team:*)",
@@ -1284,14 +1285,27 @@ def _launch_flag(record, flag):
     return argv[argv.index(flag) + 1] if flag in argv[:-1] else None
 
 
-def _launched_with_connectors_denied(record):
-    argv = (record or {}).get("argv") or []
-    if "--settings" not in argv:
-        return record is None  # no launch record (adopted or launched elsewhere): nothing to report
+def _launch_settings_of(record):
+    """The `--settings` a member was launched with, {} when unreadable, None without a launch record (adopted or
+    launched elsewhere: nothing to report)."""
+    if record is None:
+        return None
+    argv = record.get("argv") or []
     try:
-        return connectors_denied(json.loads(argv[argv.index("--settings") + 1]))
-    except (IndexError, ValueError, AttributeError):
-        return False
+        s = json.loads(argv[argv.index("--settings") + 1])
+    except (IndexError, ValueError):
+        return {}
+    return s if isinstance(s, dict) else {}
+
+
+def _launched_with_connectors_denied(record):
+    s = _launch_settings_of(record)
+    return True if s is None else connectors_denied(s)
+
+
+def _launched_with_idle_compaction_off(record):
+    s = _launch_settings_of(record)
+    return True if s is None else s.get("idleCompaction") is False
 
 
 def privacy_check(env, daemon):
@@ -1344,7 +1358,7 @@ def doctor(ctx):
         else "launch settings don't deny them")
     idle_off = launch_settings(ctx).get("idleCompaction") is False
     add("idle compaction", "ok" if idle_off else "fail",
-        "off at launch (idleCompaction: false; it applies to new launches and reseats)" if idle_off
+        "off for new launches and reseats (idleCompaction: false); members launched without it are named below" if idle_off
         else "launch settings don't turn it off")
     add("autocompact", "ok", f"{ctx.team.autocompact or 'unset (Claude default)'}: team.toml [claude] autocompact, "
         "`--autocompact` at launch")
@@ -1388,6 +1402,9 @@ def doctor(ctx):
         if m["staffed"] and not _launched_with_connectors_denied(ctx.run.launch(m["member"])):
             add(f"member {m['member']}", "warn", "launched before claude.ai connectors were denied (the flags are fixed "
                 f"per job): `team reseat {m['member']}` applies it")
+        if m["staffed"] and not _launched_with_idle_compaction_off(ctx.run.launch(m["member"])):
+            add(f"member {m['member']}", "warn", "launched without idleCompaction: false (the flags are fixed per job): "
+                f"`team reseat {m['member']}` applies it")
         launch = ctx.run.launch(m["member"])
         if m["staffed"] and launch and _launch_flag(launch, "--autocompact") != ctx.team.autocompact:
             add(f"member {m['member']}", "warn", f"launched with --autocompact {_launch_flag(launch, '--autocompact')}, "

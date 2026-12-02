@@ -725,6 +725,23 @@ class ConnectorsAndTrust(unittest.TestCase):
             warn = [c for c in lifecycle.doctor(w.ctx) if c["check"] == "member core" and c["level"] == "warn"]
             self.assertTrue(any("team reseat core" in c["detail"] for c in warn), warn)
 
+    def test_doctor_names_a_member_launched_without_idle_compaction_off(self):
+        # A job's flags are fixed: members launched before the guard keep running without it until a reseat.
+        with TempDir() as d:
+            w = World(d)
+            w.staffed()
+            warn = lambda: [c["detail"] for c in lifecycle.doctor(w.ctx)
+                            if c["check"] == "member core" and c["level"] == "warn"]
+            self.assertFalse([x for x in warn() if "idleCompaction" in x])
+            rec = w.ctx.run.launch("core")
+            argv = rec["argv"]
+            old = json.loads(argv[argv.index("--settings") + 1])
+            old.pop("idleCompaction")
+            argv[argv.index("--settings") + 1] = json.dumps(old)
+            w.ctx.run.write_launch("core", {**rec, "argv": argv})
+            self.assertTrue(any("launched without idleCompaction: false" in x and "team reseat core" in x
+                                for x in warn()), warn())
+
     def test_an_untrusted_root_is_one_clear_line_exit_4(self):
         with TempDir() as d:
             w = World(d, trusted=False)
