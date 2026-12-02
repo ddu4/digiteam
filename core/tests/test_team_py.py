@@ -1696,6 +1696,12 @@ class ClaudeTranscriptContext(TeamTest):
         self.assertEqual(warm(a(), 6 * 60), (False, 300))
         reads = [K.claude_assistant("y", "m2", at="2026-11-28T10:40:00Z", write=0)]  # 40 min later, reads only
         self.assertEqual(warm(a("1h"), 20 * 60, reads), (True, 3300))  # 60 min after the write, 20 after the answer
+        synthetic = [K.claude_assistant("No response requested.", "m3", at="2026-11-28T10:50:00Z", inp=0, out=0,
+                                        read=0, write=0, model="<synthetic>")]  # no API call: neither tier nor timing
+        K.claude_file(self.home, SID2, [K.claude_user("work"), a("1h"), *synthetic])
+        bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=dict(
+            self.env, TEAM_NOW="2026-11-28T11:00:00Z")).stdout)["sessions"]}["blueprint"]
+        self.assertEqual((bp["warm"], bp["ttl_s"], bp["at"]), (False, 3300, "2026-11-28T10:00:00Z"))
 
 
 class KickoffSplit(TeamTest):
