@@ -490,6 +490,8 @@ SEAT_FIELDS = ("name", "role", "repos", "repo_paths", "areas", "owns", "entities
                "knowledge", "milestones", "tokens", "why")
 MIN_SEAT = 10_000  # code tokens before an area stands as its own seat (a seat's own start costs about that much)
 MIN_COMMITS = 3  # an area changed in fewer commits has no coupling evidence: it joins by shared commits or parent
+FEW_COMMITS = 30  # a repo with less history (a squashed import: one commit touches every area) has no coupling
+# evidence at all: seats split by size and docs, and say so
 PROFILE_SEATS = ("supervisor", "reviewer", "ops", "access", "presenter")
 
 
@@ -540,8 +542,13 @@ def propose(m, profile="dev", presenter=False, budget=None):
             x = parent[x]
         return x
 
-    strongest = {}
-    for pr in m["coupling"]["pairs"]:
+    n_commits = m["coupling"].get("commits", 0)
+    few = bool(areas) and n_commits < FEW_COMMITS
+    unknown = f"coupling unknown: {n_commits} commit(s) of history (under {FEW_COMMITS}); seats split by size and docs"
+    if few:
+        per, sets = {}, []  # no evidence: no cohesion, no shared-commit joins, no shared-commit contracts
+    doc_names = [(d["path"], set(d.get("names") or {})) for d in m["docs"]]
+    for pr in ([] if few else m["coupling"]["pairs"]):
         a, b = pr["a"], pr["b"]
         if a not in areas or b not in areas or "." in (a, b):
             continue
@@ -553,7 +560,7 @@ def propose(m, profile="dev", presenter=False, budget=None):
     clusters = [sorted(v) for v in groups.values()]
     code = lambda ps: sum(areas[p]["code_tokens"] for p in ps)
     # a part of a split directory needs its own history (MIN_COMMITS) to stand apart from its siblings
-    evident = lambda p: not areas[p].get("parent") or per.get(p, 0) >= MIN_COMMITS
+    evident = lambda p: few or not areas[p].get("parent") or per.get(p, 0) >= MIN_COMMITS  # few: size alone
     stands = [c for c in clusters if code(c) >= MIN_SEAT and any(areas[p]["kind"] == "code" and evident(p) for p in c)]
     rest = [c for c in clusters if c not in stands]
     notes = defaultdict(list)
@@ -568,9 +575,19 @@ def propose(m, profile="dev", presenter=False, budget=None):
         else:
             par = {areas[p].get("parent") for p in own} - {None}
             by_par = {i: sum(areas[q]["code_tokens"] for q in t if areas[q].get("parent") in par) for i, t in enumerate(stands)}
-            best = max(by_par, key=lambda i: (by_par[i], code(stands[i]))) if par and max(by_par.values()) else \
-                max(range(len(stands)), key=lambda i: code(stands[i]))
-            why = f"part of {sorted(par)[0]}/" if par and by_par[best] else "no shared commits; the largest seat"
+            by_doc = {i: [d for d, names in doc_names if names & set(own) and names & set(t)] for i, t in enumerate(stands)}
+            if par and max(by_par.values()):
+                best = max(by_par, key=lambda i: (by_par[i], code(stands[i])))
+                why = f"part of {sorted(par)[0]}/"
+            elif few and any(by_doc.values()):
+                best = min(by_doc, key=lambda i: (-len(by_doc[i]), code(stands[i]), sorted(stands[i])))  # areas break ties
+                why = f"coupling unknown; a doc names both ({', '.join(by_doc[best][:2])})"
+            elif few:  # keep seats under the budget: the smallest takes it
+                best = min(range(len(stands)), key=lambda i: (code(stands[i]), sorted(stands[i])))  # not area order
+                why = "coupling unknown, the smallest seat"
+            else:
+                best = max(range(len(stands)), key=lambda i: code(stands[i]))
+                why = "no shared commits; the largest seat"
         for p in c:
             notes[best].append((p, why))
         stands[best] = sorted(stands[best] + c)
@@ -651,7 +668,9 @@ def propose(m, profile="dev", presenter=False, budget=None):
         sess = sum((act.get(p) or {}).get("sessions", 0) for p in ps)
         fm = first_milestone(st)
         why = [f"owns {', '.join(ps)}: {_k(c)} tokens of code" + (f" (+{_k(t)} of tests)" if t else "")]
-        inner = [pr for pr in m["coupling"]["pairs"] if pr["a"] in ps and pr["b"] in ps and pr["coupling"] >= COUPLED
+        if few:
+            why.append(unknown)
+        inner = [pr for pr in ([] if few else m["coupling"]["pairs"]) if pr["a"] in ps and pr["b"] in ps and pr["coupling"] >= COUPLED
                  and "." not in (pr["a"], pr["b"]) and min(per.get(pr["a"], 0), per.get(pr["b"], 0)) >= MIN_COMMITS]
         if inner:
             top = max(inner, key=lambda pr: (pr["coupling"], pr["both"]))
@@ -722,6 +741,8 @@ def propose(m, profile="dev", presenter=False, budget=None):
                                   "hints": list(dict.fromkeys(terms))[:6]})
     flags = [f"{s['name']}: over the {_k(budget)} budget ({_k(s['tokens']['start'])})" for s in out
              if s["tokens"]["start"] > budget] + unread
+    if few:
+        flags.append(f"{n_commits} commit(s) of history: coupling unknown, seats split by size and docs")
     seats_out = []
     for s in out + profile_seats:  # every seat has every field; its own team files too, as the draft defaults them
         s["owns"] = list(s.get("owns") or []) + D.default_owns(s, profile)
@@ -744,7 +765,8 @@ def render_map(m):
         named = ", ".join(f"{k} {v}" for k, v in sorted(d["names"].items(), key=lambda x: -x[1])[:5])
         L.append(f"  {d['path']:<40} {_k(d['tokens']):>7}  {len(d['headings'])} sections" + (f"; names {named}" if named else ""))
     c = m["coupling"]
-    L.append(f"coupling (last {c['commits']} commits; changed both / changed either, >= {COUPLED}):")
+    L.append(f"coupling (last {c['commits']} commits; changed both / changed either, >= {COUPLED}):"
+             + (f" unknown, under {FEW_COMMITS} commits: the proposal ignores it" if c["commits"] < FEW_COMMITS else ""))
     L += [f"  {p['a']} ~ {p['b']}: {p['coupling']} ({p['both']} of {p['either']})" for p in c["pairs"]
           if p["coupling"] >= COUPLED and p["both"] >= 2] or ["  none"]
     ext = m["external"]

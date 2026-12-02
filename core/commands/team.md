@@ -97,7 +97,7 @@ Then reply in a few lines:
 presenter; `--ref <path>` for another checkout or doc the team must know). It maps the folder (`create map`:
 areas, docs, coupling, activity, external knowledge, plan) and proposes seats by design §8.1's rules: a seat
 aims to start under a 60k-token budget, areas that change together stay in one seat (flagged when that seat is
-over the budget), an external system with its own
+over the budget; under 30 commits of history coupling is unknown, so seats split by size and docs and say so), an external system with its own
 checkout, over 10k tokens of docs and two or more milestones gets its own read-only seat, later milestones
 make a seat `lazy`. Show each proposed seat in one line: name, staffing, what it owns, and its first `why`
 line (the numbers), then the `contracts` and `flags`. The canvas shows the same proposal ("Proposed seats",
