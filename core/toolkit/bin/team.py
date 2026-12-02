@@ -863,7 +863,7 @@ def cmd_context_pi(a):
 
 
 CLAUDE_CONTEXT_NOTE = ("Claude Code: the size is the last answer's context (or the last compaction's); the cache stays "
-                       "warm for its tier after it (1 h cache: 55 min; 5 min cache: 4 min; ttl_s), and a cold call "
+                       "warm for its tier after it (1 h cache: 55 min; 5 min cache: about 4 min; ttl_s), and a cold call "
                        "writes the whole context again (counted in tokens)")
 
 

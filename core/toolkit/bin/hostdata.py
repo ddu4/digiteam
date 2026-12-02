@@ -632,7 +632,8 @@ def claude_team_plugin(local=None, env=None, root=None):
 CLAUDE_ASK_TOOL = "AskUserQuestion"
 CLAUDE_CACHE_TTL_S = 300  # the warm window when a transcript records no cache tier (older Claude Code)
 # warm window per cache tier of the latest write: the lifetime runs from the request's start, not the answer's
-# time, so a margin is kept (1 h cache: 55 min; 5 min cache: 4 min). runtime's lifecycle applies the same rule.
+# time, so a margin is kept (1 h cache: 55 min; 5 min cache: about 4 min, approximate). A write in both tiers
+# counts as 1 h (the longer-lived part stays warm). runtime's lifecycle applies the same rule and test vectors.
 CLAUDE_CACHE_WINDOW_S = (("ephemeral_1h_input_tokens", 3300), ("ephemeral_5m_input_tokens", 240))
 CLAUDE_MARKER_RE = re.compile(r"\[team prompt: (kickoff|resume|revive|compact)\b")
 _COMMAND_RE = re.compile(r"<command-name>(.*?)</command-name>", re.S)
@@ -801,7 +802,9 @@ def _cache_window(e):
 
 def claude_cache_window_s(entries):
     """Seconds after the last answer that the session's prompt cache is still warm: from the tier of the latest
-    cache write (1 h: 3300, 5 min: 240), CLAUDE_CACHE_TTL_S when the transcript records none."""
+    cache write (1 h: 3300; 5 min: about 240; both tiers in one write: 1 h), CLAUDE_CACHE_TTL_S when the
+    transcript records none. Read-only turns keep the tier of the write before them. Contract runtime--core A16
+    (runtime's lifecycle implements the same rule and test vectors)."""
     for e in reversed(entries):
         if e.get("type") == "assistant" and not _synthetic(e):
             w = _cache_window(e)

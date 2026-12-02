@@ -580,6 +580,9 @@ class ClaudeReaders(unittest.TestCase):
         self.assertEqual(HD.claude_cache_window_s([]), 300)
         self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="1h"), a("y", "m2", ttl="5m")]), 240)  # latest wins
         self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="1h"), a("y", "m2", write=0, ttl="5m")]), 3300)  # reads only
+        both = a("z", "m3", write=500)  # one write in both tiers: the 1 h part stays warm longest
+        both["message"]["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": 300, "ephemeral_5m_input_tokens": 200}
+        self.assertEqual(HD.claude_cache_window_s([a("x", "m1", ttl="5m"), both]), 3300)
 
     def test_a_compaction_within_the_one_hour_window_counts_as_a_cache_read(self):
         entries = [K.claude_assistant("a", "m1", at="2026-11-28T10:00:00Z", ttl="1h"),

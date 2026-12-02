@@ -25,7 +25,7 @@ import sys
 import tempfile
 import time
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -1672,6 +1672,30 @@ class ClaudeTranscriptContext(TeamTest):
         self.assertEqual((bp["warm"], bp["cold_call_tokens"]), (False, 123_004))
         out = self.ok("context", env=dict(self.env, TEAM_NOW="2026-11-28T10:20:05Z")).stdout
         self.assertIn("idle 20m  warm", out)
+
+    def test_contract_a16_vectors(self):
+        """runtime--core A16, the same vectors as runtime's lifecycle: 1h 20 min warm / 56 min cold; 5m 3 min warm /
+        5 min cold; both tiers in one entry = 1h; no tiered entry = 300 s. Timed from the last answer: a read-only
+        turn after the write refreshes the cache."""
+        def warm(entry, idle_s, extra=()):
+            K.claude_file(self.home, SID2, [K.claude_user("work"), entry, *extra])
+            last = datetime.fromisoformat((extra[-1] if extra else entry)["timestamp"].replace("Z", "+00:00"))
+            now = (last + timedelta(seconds=idle_s)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            bp = {r["name"]: r for r in json.loads(self.ok("context", "--json", env=dict(self.env, TEAM_NOW=now)).stdout)[
+                "sessions"]}["blueprint"]
+            return bp["warm"], bp["ttl_s"]
+        a = lambda ttl=None, **kw: K.claude_assistant("x", "m1", at="2026-11-28T10:00:00Z", ttl=ttl, **kw)
+        self.assertEqual(warm(a("1h"), 20 * 60), (True, 3300))
+        self.assertEqual(warm(a("1h"), 56 * 60), (False, 3300))
+        self.assertEqual(warm(a("5m"), 3 * 60), (True, 240))
+        self.assertEqual(warm(a("5m"), 5 * 60), (False, 240))
+        both = a(write=500)
+        both["message"]["usage"]["cache_creation"] = {"ephemeral_1h_input_tokens": 300, "ephemeral_5m_input_tokens": 200}
+        self.assertEqual(warm(both, 20 * 60), (True, 3300))
+        self.assertEqual(warm(a(), 4 * 60), (True, 300))
+        self.assertEqual(warm(a(), 6 * 60), (False, 300))
+        reads = [K.claude_assistant("y", "m2", at="2026-11-28T10:40:00Z", write=0)]  # 40 min later, reads only
+        self.assertEqual(warm(a("1h"), 20 * 60, reads), (True, 3300))  # 60 min after the write, 20 after the answer
 
 
 class KickoffSplit(TeamTest):
