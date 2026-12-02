@@ -136,6 +136,9 @@ def launch_settings(ctx):
         s["env"] = env
     s.update(extra)
     s["disableClaudeAiConnectors"] = True  # no Claude cloud features (design decision 4); nothing overrides it
+    # A guard: idle compaction doesn't run in --bg today (A-035); if it ever does, a seat's conversation must not be
+    # compacted behind the team's back (design §7.5). Nothing overrides it.
+    s["idleCompaction"] = False
     s["permissions"] = {**perms,
                         "allow": ["SendMessage", f"Bash({ctx.root}/.team/bin/team:*)",
                                   *[a for a in perms.get("allow") or [] if not a.startswith("mcp__claude_ai_")]],
@@ -740,7 +743,13 @@ def _reseat_finish(ctx, member, new, old, gen):
 COMPACT_TIMEOUT = 600.0
 FOCUS_MAX = 1000
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
-CACHE_TTL_S = 300.0  # Claude's prompt cache (protocol-ref "Context and cost"; core's hostdata.CLAUDE_CACHE_TTL_S)
+# How long after its last answer a member's prompt cache still counts as warm (protocol-ref "Context and cost"; the
+# same rule as core's hostdata.claude_cache_window_s: the runtime–core contract's cache-window rule, A16). The lifetime
+# runs from a request's start, so each window keeps a margin: a subscription's one-hour cache 55 min, a five-minute
+# cache 4 min, no tiered write recorded the old 300 s.
+CACHE_WINDOW_1H_S = 3300.0
+CACHE_WINDOW_5M_S = 240.0
+CACHE_TTL_S = 300.0  # the fallback when a transcript records no cache write
 TAIL_BYTES = 4 << 20
 COLD = ("so a compaction would be one uncached call over the whole transcript: compact right after its next turn, or "
         "propose `team reseat {m}` for a cold large seat (design §7.5); `--cold` compacts anyway")
@@ -750,15 +759,39 @@ NOT_IDLE = {
 }
 
 
-def last_turn_age(transcript, now=None):
-    """Seconds since the transcript's last assistant entry (its `timestamp`), or None when it has none. Reads the tail
-    first: an idle session's last turn is near the end."""
+def _write_tier(d):
+    """An assistant entry's cache-write tier as its warm window, or None when it wrote nothing tiered (A16: both
+    tiers in one entry count as one hour)."""
+    msg = d.get("message") if isinstance(d.get("message"), dict) else {}
+    usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
+    cc = usage.get("cache_creation")
+    if not isinstance(cc, dict):
+        return None
+    if (cc.get("ephemeral_1h_input_tokens") or 0) > 0:
+        return CACHE_WINDOW_1H_S
+    if (cc.get("ephemeral_5m_input_tokens") or 0) > 0:
+        return CACHE_WINDOW_5M_S
+    return None
+
+
+def _age(ts, now):
+    try:
+        return (time.time() if now is None else now) - datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def cache_state(transcript, now=None):
+    """(age in seconds, warm window in seconds) by the runtime–core cache-window rule (contract A16): the latest
+    assistant entry with a tiered cache write sets the window (1h → 3300 s, 5m → 240 s; none → 300 s), and the clock
+    runs from the last assistant entry (a cache read refreshes the lifetime, so read-only turns keep it warm). Age
+    None: no assistant entry. Reads the tail first: an idle session's last turn is near the end."""
     size = transcript.stat().st_size
     for start in ((max(0, size - TAIL_BYTES), 0) if size > TAIL_BYTES else (0,)):
         with open(transcript, "rb") as f:
             f.seek(start)
             data = f.read()
-        last = None
+        last = tiered = None  # each pass reads its whole range, the second one the whole file
         for line in data.splitlines():
             if b'"assistant"' not in line:
                 continue
@@ -766,15 +799,18 @@ def last_turn_age(transcript, now=None):
                 d = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(d, dict) and d.get("type") == "assistant" and isinstance(d.get("timestamp"), str):
-                last = d["timestamp"]
-        if last:
-            try:
-                at = datetime.fromisoformat(last.replace("Z", "+00:00")).timestamp()
-            except ValueError:
-                return None
-            return (time.time() if now is None else now) - at
-    return None
+            if not isinstance(d, dict) or d.get("type") != "assistant" or not isinstance(d.get("timestamp"), str):
+                continue
+            last = d["timestamp"]
+            tiered = _write_tier(d) or tiered
+        if tiered:
+            break  # the tail had a tiered write: no need for the rest
+    return (_age(last, now) if last else None), (tiered or CACHE_TTL_S)
+
+
+def last_turn_age(transcript, now=None):
+    """Seconds since the transcript's last assistant entry (its `timestamp`), or None when it has none."""
+    return cache_state(transcript, now)[0]
 
 
 def compact_prompt(focus=None):
@@ -820,9 +856,9 @@ def _compact(ctx, member, focus, timeout, cold=False):
     if transcript is None:
         raise EnvironmentProblem(f"can't find {member}'s transcript ({sid}.jsonl under "
                                  f"{claude_config_dir(ctx.claude.env)}/projects), so a compaction can't be confirmed")
-    age = last_turn_age(transcript)
-    if not cold and (age is None or age > CACHE_TTL_S):  # warm only (design §7.5 "When"): an idle seat can be cold
-        when = "has no turn yet" if age is None else f"last turn ended {age / 60:.0f} min ago, past the {CACHE_TTL_S / 60:.0f}-minute prompt cache"
+    age, window = cache_state(transcript)
+    if not cold and (age is None or age > window):  # warm only (design §7.5 "When"): an idle seat can be cold
+        when = "has no turn yet" if age is None else f"last turn ended {age / 60:.0f} min ago, past the {window / 60:.0f}-minute prompt cache"
         return Result(member, "refused", f"{member} {when}, " + COLD.format(m=member), REFUSED, job, sid)
     daemon_check(ctx)  # the resume starts the job (A-E1)
     ctx.run.start_compact(member, {"at": ctx.clock(), "phase": "stopping", "job_id": job, "session_id": sid,
@@ -1303,6 +1339,10 @@ def doctor(ctx):
     add("claude.ai connectors", "ok" if denied else "fail",
         f"denied at launch (disableClaudeAiConnectors, permissions.deny {CONNECTOR_DENY}; decision 4)" if denied
         else "launch settings don't deny them")
+    idle_off = launch_settings(ctx).get("idleCompaction") is False
+    add("idle compaction", "ok" if idle_off else "fail",
+        "off at launch (idleCompaction: false; it applies to new launches and reseats)" if idle_off
+        else "launch settings don't turn it off")
     add("autocompact", "ok", f"{ctx.team.autocompact or 'unset (Claude default)'}: team.toml [claude] autocompact, "
         "`--autocompact` at launch")
     passed = sorted(ctx.claude.env)

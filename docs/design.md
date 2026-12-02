@@ -126,7 +126,7 @@ Rules that carry the design:
     --agent digiteam:<role> \
     --append-system-prompt "<role rules + card>" \
     --settings '{"crossSessionInbound":"accept","worktree":{"bgIsolation":"none"},
-                 "disableClaudeAiConnectors":true,
+                 "disableClaudeAiConnectors":true,"idleCompaction":false,
                  "permissions":{"allow":["SendMessage","Bash(<root>/.team/bin/team:*)"],"deny":["mcp__claude_ai_*"]},
                  "env":{<provider names>}}' \
     [--model M] [--permission-mode P] [--autocompact N] [--plugin-dir D] \
@@ -169,6 +169,11 @@ Rules that carry the design:
 - `crossSessionInbound: accept` so a seat in any permission mode takes team mail without a hold dialog.
 - **No claude.ai connectors (decision 4).** `disableClaudeAiConnectors` plus a deny of `mcp__claude_ai_*` (checked
   at zero tokens: the tools are never offered). `doctor` reports it and names members launched before (reseat fixes).
+- **No idle compaction.** `idleCompaction: false`, as a guard: Claude Code's idle compaction (a 200k+ conversation
+  idle about 54 min is compacted before its one-hour cache expires) runs only in interactive terminal, VS Code and
+  desktop sessions, not in `--bg` (2.1.334; seen in seats' transcripts too). If that ever changes, a seat's
+  conversation must not be compacted behind the team's back (§7.5). `doctor` reports it; it applies to new launches
+  and reseats, since a job's flags are fixed.
 - **A trusted root.** Claude Code runs a session only under an accepted trust prompt, at the root or above it but no
   higher than its git repo root. Otherwise `staff`/`up` exit 4 and `doctor` fails, with one line naming the fix.
 - Launch is idempotent, never twice for one name. Claude Code doesn't prevent it: on 2.1.332 a second
@@ -292,10 +297,16 @@ are missing). The watcher reads `team status --json` (§7.6).
   the record exists, `wake` waits (≤30 s) and never respawns: until the job is resumed and live, then the send
   queues as for any busy member; `team status --json` shows a `compacting` problem; `up`, `down` and `staff` wait
   for the lock and `reseat` refuses. A cold member is refused (§7.5 "When"): a stopped one, or an idle one whose last
-  assistant entry in its transcript is older than the 5-minute prompt cache; `--cold` compacts it anyway. So is the
+  assistant entry in its transcript is older than its prompt cache's warm window ("When"); `--cold` compacts it anyway. So is the
   member running the command. A `/compact` sent as team mail is only text.
 - **When.** A compaction is one call over the whole transcript with the seat's own model (there is no setting for a
-  cheaper one). It is a cache read only while the prompt cache is warm (about 5 min). So:
+  cheaper one). It is a cache read only while the prompt cache is warm. Seats on a Claude subscription get the
+  one-hour cache (Claude Code's default within the plan's included usage); an API key, usage credits or a cloud
+  provider get five minutes. The latest cache write in the transcript says which (`usage.cache_creation`
+  `ephemeral_1h_input_tokens` or `ephemeral_5m_input_tokens`; a cache read keeps the tier). The lifetime runs from
+  a request's start, so the warm window keeps a margin: 55 min for the one-hour cache, 4 min for five minutes, and
+  300 s when the transcript records no cache write (`lifecycle.cache_state`; core's `team.py context` uses the same
+  rule). So:
   - compact right after a turn, while the seat is warm (native auto-compaction fires mid-work, so warm, too);
   - reseat instead when a large seat is cold, after a change to its card, role rules, model or plugin (all fixed in
     the job's flags), or after 3 compactions since the last reseat (summaries of summaries lose detail).
