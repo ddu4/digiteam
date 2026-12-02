@@ -4,6 +4,7 @@
 # list fields (citations, tags, watch_paths) instead of replacing them, with --replace and --drop-*.
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 11 (no recursive search of /, ~ or $HOME).
+# seatmap: under FEW_COMMITS (30) commits coupling is unknown; seats split by size and docs, and `why` says so.
 # Draft [[contract]] (the seat proposal's contracts) -> contracts/<a>--<b>.md stubs; apply reports owners and
 # contracts from the applied team.toml and contracts/. Not yet: the Copilot canvas doesn't save contracts in its draft.
 # team.py: `owns` globs with `!pattern` exclusions (last match wins), `team.py owner`, and `check` of owns.
