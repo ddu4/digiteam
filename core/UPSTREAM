@@ -5,6 +5,8 @@
 # Protocol templates (dev, ops): ref bullets "Facts in briefs", "Stacked PRs", "Queued assignments", "Search scope"
 # and protocol rule 12 (no recursive search of /, ~ or $HOME), rule 11 "Shared files" (dev; ops: ref), rule 5's
 # public-repo branches; `team.py worktree --branch <slug>` (team/<slug>, refuses an A-id in the slug).
+# Draft [[contract]] (the seat proposal's contracts) -> contracts/<a>--<b>.md stubs; apply reports owners and
+# contracts from the applied team.toml and contracts/. Not yet: the Copilot canvas doesn't save contracts in its draft.
 # team.py: `owns` globs with `!pattern` exclusions (last match wins), `team.py owner`, and `check` of owns.
 source_repo = ddu4/pion
 source_path = core

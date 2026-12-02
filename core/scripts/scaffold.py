@@ -180,7 +180,41 @@ def plan(draft, capsule_cli=None, pi_paths=None):
             out.append((f"seats/{s['name']}/.keep", "", None, 0o644))
     for d in ("cards", "out/harvest", "metrics"):
         out.append((f"{d}/.keep", "", None, 0o644))
+    if not os.path.exists(os.path.join(t["folder"], ".team", "team.toml")):  # a new team only: once there is a
+        for name, c in D.contract_stubs(draft):  # team, contracts/ is the supervisor's (renamed, deleted, edited)
+            out.append((f"contracts/{name}", contract_stub(c), None, 0o644))
     return out
+
+
+def contract_stub(c):
+    """A `contracts/<a>--<b>.md` stub from the seat proposal; the supervisor fills it in (or deletes it)."""
+    a, b = c["seats"]
+    why = f"{c['shared_commits']} shared commit(s)" if c.get("shared_commits") else "a design doc names both"
+    hints = f"; candidate interfaces: {', '.join(c['hints'])}" if c.get("hints") else ""
+    return (f"# Contract: {a} / {b} (stub)\n"
+            f"> From /team create's seat proposal: {a} and {b} change together ({why}{hints}). The supervisor fills\n"
+            f"> this in and renames it `<provider>--<consumer>.md`, or deletes it if there is no interface here.\n\n"
+            "- Interface: (endpoint, event, schema, file or CLI)\n- Owner seat:\n- Consumers:\n- Version: 0.1\n"
+            "- Open changes: none\n")
+
+
+def applied_owners(folder, draft, from_draft=False):
+    """{seat: owns} from the team.toml on disk (what apply kept or wrote); from the draft when there is none yet
+    or a dry run with --force would replace it. None when team.toml can't be read: `team.py check` says why."""
+    p = os.path.join(folder, ".team", "team.toml")
+    try:
+        seats = (D.load(p) if os.path.exists(p) and not from_draft else D.loads(D.to_team_toml(draft))).get("seat") or []
+    except (OSError, ValueError):
+        return None
+    return {s["name"]: list(s.get("owns") or []) for s in seats if s.get("name")}
+
+
+def contract_files(folder, draft, dry_run=False):
+    d = os.path.join(folder, ".team", "contracts")
+    have = {f for f in (os.listdir(d) if os.path.isdir(d) else []) if f.endswith(".md") and f != "README.md"}
+    if dry_run and not os.path.exists(os.path.join(folder, ".team", "team.toml")):  # only stubs plan() would write
+        have |= {name for name, _ in D.contract_stubs(draft)}
+    return sorted(have)
 
 
 def stamp_reuse(local, existing):
@@ -282,6 +316,10 @@ def apply(draft, force=False, dry_run=False, capsule_cli=None, run_tools=True, p
                 f.write(content)
             os.replace(tmp, dst)
         os.chmod(dst, mode)
+    rep["owners"] = applied_owners(folder, draft, from_draft=dry_run and force)  # the summary reports these
+    if rep["owners"] is None:
+        rep["warnings"].append("team.toml can't be read, so owners are unknown: run `team.py check`")
+    rep["contracts"] = contract_files(folder, draft, dry_run)
     if dry_run or not run_tools:
         return rep
     py = sys.executable
