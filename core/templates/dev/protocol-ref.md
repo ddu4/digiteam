@@ -23,9 +23,11 @@ Core rules are in `protocol.md`. Read only the section you need.
   with a link; the supervisor adds the board row.
 
 ## Code changes and branch freshness (seats)
-- **Task start**: `python3 .team/bin/team.py worktree <A-id> [--repo R]` fetches and creates
+- **Task start**: `python3 .team/bin/team.py worktree <A-id> [--repo R] [--branch <slug>]` fetches and creates
   `<worktree_root>/<seat>/<repo>-<A-id>` on a fresh `team/<A-id>` from `origin/<default>` and prints the path
-  (same as `git -C <repo_path> worktree add ... -b team/<A-id> origin/<default>`). All PR work happens
+  (same as `git -C <repo_path> worktree add ... -b team/<A-id> origin/<default>`). On a public repo pass
+  `--branch <slug>` (a few words about the change): the branch is `team/<slug>`, and the A-id stays out of the
+  branch, commits and PR text (A-ids, `.team/` and home paths live in `.team/` only). All PR work happens
   there; the session's own checkout never switches to a PR branch{{#copilot}} (the app would rename the session){{/copilot}}. Never change the main checkout's branch (the human uses it). Remove the worktree after merge.
 - **Outside changes**: at task start, check `git log <last-base>..origin/<default>` for changes to the
   interfaces in your card; send the supervisor an `fyi` if anything changed.
